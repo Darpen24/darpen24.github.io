@@ -109,7 +109,8 @@ window.portfolioCopy = {
     "architecture_lake": "Monthly CSV → Validation → BACI / Ridge → GHG accounting → Dashboard",
     "limit_lake": "Independent research prototype using synthetic scenarios or unverified CSV uploads. Includes 10 passing model tests and a local Docker/Terraform deployment. Conditional estimates are not certified climate benefits. Source repository is private.",
     "private_lake": "Private repository · Project overview",
-    "lake_skills": "Lake MRV demonstrates ridge regression, block bootstrap intervals and greenhouse gas accounting with synthetic scenarios; field validation remains future work."
+    "lake_skills": "Lake MRV demonstrates ridge regression, block bootstrap intervals and greenhouse gas accounting with synthetic scenarios; field validation remains future work.",
+    "screenshots_lake": "Actual application screenshots · Synthetic demo data"
   },
   "de": {
     "service_scope": "In Entwicklung. Datengenerierung und PostgreSQL-Basis sind fertig; spätere ELT-/dbt-/CI-/Cloud-Adapter-/Terraform-Phasen sind als in Prüfung oder nicht ausgeführt dokumentiert. Power BI und Airflow sind nicht implementiert. Kein Cloud-Deployment behauptet.",
@@ -220,6 +221,7 @@ window.portfolioCopy = {
     "architecture_lake": "Monatliche CSV → Validierung → BACI / Ridge → THG-Bilanz → Dashboard",
     "limit_lake": "Unabhängiger Forschungsprototyp mit synthetischen Szenarien oder ungeprüften CSV-Uploads. Enthält 10 bestandene Modelltests und ein lokales Docker-/Terraform-Deployment. Bedingte Schätzungen sind keine zertifizierten Klimawirkungen. Das Quellcode-Repository ist privat.",
     "private_lake": "Privates Repository · Projektübersicht",
-    "lake_skills": "Lake MRV demonstriert Ridge-Regression, Block-Bootstrap-Intervalle und Treibhausgasbilanzierung mit synthetischen Szenarien; die Feldvalidierung steht noch aus."
+    "lake_skills": "Lake MRV demonstriert Ridge-Regression, Block-Bootstrap-Intervalle und Treibhausgasbilanzierung mit synthetischen Szenarien; die Feldvalidierung steht noch aus.",
+    "screenshots_lake": "Screenshots der laufenden Anwendung · Synthetische Demodaten"
   }
 };
