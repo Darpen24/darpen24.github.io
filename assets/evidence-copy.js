@@ -1,4 +1,4 @@
-// Additional EN/DE copy shared by evidence cards and interaction labels.
+// Shared English and German portfolio copy.
 window.portfolioCopy = {
   "en": {
     "service_scope": "In development. Generation and PostgreSQL baseline are complete; later ELT/dbt/CI/cloud-adapter/Terraform phases are documented as in review or not executed. Power BI and Airflow are not implemented. No cloud deployment claimed.",
@@ -40,7 +40,7 @@ window.portfolioCopy = {
     "proof_data_1": "Python/FastAPI and REST/Kafka integrations, Snowflake ingestion and incremental dbt reporting models.",
     "project_evidence": "Project evidence · personal work",
     "proof_limit_data": "Airflow remains planned in Service Operations. Avro is retained from the original skills list; a specific implementation example has not been verified.",
-    "proof_intro_data": "Professional use: Python, SQL, PySpark, ADF, Kafka, dbt and data quality. Expand for job and project context.",
+    "proof_intro_data": "Professional experience in Python, SQL, PySpark, Kafka and dbt, complemented by public-data ingestion and quality checks in personal projects.",
     "view_evidence": "View evidence",
     "proof_cloud_0": "ADF and Databricks pipelines with ADLS Gen2, Delta Lake, Snowflake and Azure SQL; PySpark migration from Parquet to Delta.",
     "proof_cloud_1": "Loaded operational data into Snowflake for recurring analytics and reporting.",
@@ -53,11 +53,11 @@ window.portfolioCopy = {
     "proof_analytics_0": "Power BI/DAX reporting for SLA compliance, ticket volume and resolution time; eight KPI definitions and approximately 40% less manual reporting.",
     "proof_analytics_1": "Data quality checks and analytics datasets supporting Power BI and Tableau reporting.",
     "proof_limit_analytics": "Employer outcomes are owner-confirmed. Personal project findings remain distinct from professional delivery.",
-    "proof_intro_analytics": "Professional use: Power BI, DAX, Tableau, SLA reporting and KPI design. Personal dashboards show additional analysis.",
+    "proof_intro_analytics": "Professional Power BI, DAX and KPI reporting, complemented by a retail star schema, Power Query transformations and reconciled revenue measures.",
     "skill_ai": "Applied AI engineering",
     "independent": "Independent project work; no professional use claimed.",
     "proof_limit_ai": "No professional AI delivery claim is made. Offline stubs and rule-based components are explicitly identified in project scope.",
-    "proof_intro_ai": "Demonstrated in personal projects: stateful workflows, retrieval and human-reviewed AI assistance.",
+    "proof_intro_ai": "Personal projects in retrieval, stateful workflows and reviewed AI assistance, using BM25, FAISS, LangGraph and local models.",
     "skill_science": "Data science & machine learning",
     "proof_limit_science": "Meter detection uses rules, not a trained model. No professional Data Scientist role or real-world model validation is implied.",
     "proof_intro_science": "Demonstrated in personal projects: XGBoost/LSTM forecasting, evaluation metrics and interpretable anomaly detection.",
@@ -91,7 +91,19 @@ window.portfolioCopy = {
     "architecture_rag": "Markdown → Chunks → Embeddings → FAISS → Cited answer",
     "architecture_meter": "Readings → Quality checks → DuckDB → Detection",
     "architecture_service": "Synthetic tickets → Python → PostgreSQL → dbt (in review)",
-    "architecture_cv": "Job description + PDF → Ollama → Reviewed PDF"
+    "architecture_cv": "Job description + PDF → Ollama → Reviewed PDF",
+    "category_medsupply": "Data Engineering / Applied AI",
+    "desc_medsupply": "Track reported medicine shortages in Germany with validated source snapshots, change detection and evidence search.",
+    "architecture_medsupply": "BfArM CSV → Validation → Snapshots → API / dbt → Analytics",
+    "limit_medsupply": "Uses official reported-shortage data, not pharmacy stock levels. Evidence search works locally; Power BI Desktop refresh and live LLM calls remain acceptance tasks.",
+    "category_retail": "Analytics & BI",
+    "desc_retail": "Turn historical retail transactions into a revenue dashboard with traceable transformations, DAX measures and a data-quality audit.",
+    "architecture_retail": "Excel → Power Query → Star Schema → DAX → Power BI",
+    "limit_retail": "Includes a populated PBIX, source-controlled report and native PDF exports. Reports January–November 2011 in GBP; results describe historical sales, not current business performance.",
+    "hero_description": "Around five years across financial services and healthcare, working with Python, SQL, PySpark, Azure, Snowflake, dbt and Power BI. My personal projects extend that work into public-data pipelines, evidence retrieval and practical analytics applications.",
+    "about_text": "I work at the intersection of data engineering and analytics: integrating source systems, building reliable transformations and making the results useful to reporting teams. My experience spans financial services and healthcare. In my own projects, I focus on traceable source data, repeatable pipelines and clear ways to inspect the results—from medicine-shortage monitoring to retail reporting and energy data quality.",
+    "projects_title": "From source data to useful decisions.",
+    "projects_page_intro": "Explore my public projects across data engineering, business intelligence and applied AI. Each project includes its implementation, data sources and current scope."
   },
   "de": {
     "service_scope": "In Entwicklung. Datengenerierung und PostgreSQL-Basis sind fertig; spätere ELT-/dbt-/CI-/Cloud-Adapter-/Terraform-Phasen sind als in Prüfung oder nicht ausgeführt dokumentiert. Power BI und Airflow sind nicht implementiert. Kein Cloud-Deployment behauptet.",
@@ -133,7 +145,7 @@ window.portfolioCopy = {
     "proof_data_1": "Python/FastAPI und REST-/Kafka-Integrationen, Snowflake-Ingestion und inkrementelle dbt-Reportingmodelle.",
     "project_evidence": "Projektnachweise · private Arbeit",
     "proof_limit_data": "Airflow bleibt in Service Operations geplant. Avro bleibt aus der ursprünglichen Skillliste erhalten; ein konkretes Implementierungsbeispiel ist nicht verifiziert.",
-    "proof_intro_data": "Beruflich eingesetzt: Python, SQL, PySpark, ADF, Kafka, dbt und Datenqualität. Aufklappen für Berufs- und Projektkontext.",
+    "proof_intro_data": "Berufliche Erfahrung mit Python, SQL, PySpark, Kafka und dbt, ergänzt durch öffentliche Datenpipelines und Qualitätsprüfungen in eigenen Projekten.",
     "view_evidence": "Nachweise ansehen",
     "proof_cloud_0": "ADF- und Databricks-Pipelines mit ADLS Gen2, Delta Lake, Snowflake und Azure SQL; PySpark-Migration von Parquet nach Delta.",
     "proof_cloud_1": "Operative Daten für wiederkehrende Analysen und Berichte in Snowflake geladen.",
@@ -146,11 +158,11 @@ window.portfolioCopy = {
     "proof_analytics_0": "Power-BI-/DAX-Reporting zu SLA-Einhaltung, Ticketvolumen und Lösungszeit; acht KPI-Definitionen und rund 40 % weniger manuelles Reporting.",
     "proof_analytics_1": "Datenqualitätsprüfungen und Analytics-Datensätze für Power-BI- und Tableau-Berichte.",
     "proof_limit_analytics": "Arbeitgeberergebnisse sind vom Inhaber bestätigt. Private Projekterkenntnisse bleiben von beruflichen Ergebnissen getrennt.",
-    "proof_intro_analytics": "Beruflich eingesetzt: Power BI, DAX, Tableau, SLA-Reporting und KPI-Design. Private Dashboards zeigen weitere Analysen.",
+    "proof_intro_analytics": "Berufliches Power-BI-, DAX- und KPI-Reporting, ergänzt durch ein Einzelhandels-Sternschema, Power-Query-Transformationen und abgestimmte Umsatzkennzahlen.",
     "skill_ai": "Angewandte KI",
     "independent": "Eigenständige Projektarbeit; kein beruflicher Einsatz behauptet.",
     "proof_limit_ai": "Keine Behauptung beruflicher KI-Implementierung. Offline-Stubs und regelbasierte Komponenten sind im Projektumfang ausdrücklich gekennzeichnet.",
-    "proof_intro_ai": "In privaten Projekten demonstriert: zustandsbehaftete Workflows, Retrieval und menschlich geprüfte KI-Unterstützung.",
+    "proof_intro_ai": "Eigene Projekte zu Retrieval, zustandsbehafteten Workflows und geprüfter KI-Unterstützung mit BM25, FAISS, LangGraph und lokalen Modellen.",
     "skill_science": "Data Science & Machine Learning",
     "proof_limit_science": "Zählererkennung verwendet Regeln, kein trainiertes Modell. Keine berufliche Data-Scientist-Rolle oder reale Modellvalidierung wird behauptet.",
     "proof_intro_science": "In privaten Projekten demonstriert: XGBoost-/LSTM-Prognosen, Bewertungsmetriken und interpretierbare Anomalieerkennung.",
@@ -184,6 +196,18 @@ window.portfolioCopy = {
     "architecture_rag": "Markdown → Segmente → Embeddings → FAISS → Antwort mit Quellen",
     "architecture_meter": "Messwerte → Qualitätsprüfungen → DuckDB → Erkennung",
     "architecture_service": "Synthetische Tickets → Python → PostgreSQL → dbt (in Prüfung)",
-    "architecture_cv": "Stellenbeschreibung + PDF → Ollama → Geprüftes PDF"
+    "architecture_cv": "Stellenbeschreibung + PDF → Ollama → Geprüftes PDF",
+    "category_medsupply": "Data Engineering / Angewandte KI",
+    "desc_medsupply": "Gemeldete Lieferengpässe in Deutschland mit validierten Quelldaten, Änderungsverfolgung und Evidenzsuche untersuchen.",
+    "architecture_medsupply": "BfArM-CSV → Validierung → Snapshots → API / dbt → Analytics",
+    "limit_medsupply": "Offizielle Lieferengpassmeldungen, keine Apothekenbestände. Die Evidenzsuche funktioniert lokal; Power-BI-Desktop-Refresh und echte LLM-Aufrufe müssen noch abgenommen werden.",
+    "category_retail": "Analytics & BI",
+    "desc_retail": "Historische Einzelhandelstransaktionen als Umsatzdashboard mit nachvollziehbaren Transformationen, DAX-Kennzahlen und Datenqualitätsprüfung auswerten.",
+    "architecture_retail": "Excel → Power Query → Sternschema → DAX → Power BI",
+    "limit_retail": "Enthält eine befüllte PBIX, versionierte Berichtsquellen und native PDF-Exporte. Berichtszeitraum Januar–November 2011 in GBP; historische Umsätze, keine aktuellen Geschäftsergebnisse.",
+    "hero_description": "Rund fünf Jahre Erfahrung in Financial Services und Healthcare mit Python, SQL, PySpark, Azure, Snowflake, dbt und Power BI. Meine eigenen Projekte ergänzen diese Arbeit um öffentliche Datenpipelines, Evidenzsuche und praktische Analytics-Anwendungen.",
+    "about_text": "Ich verbinde Data Engineering und Analytics: Quellsysteme integrieren, zuverlässige Transformationen entwickeln und Ergebnisse für Reporting-Teams nutzbar machen. Meine Erfahrung umfasst Financial Services und Healthcare. In eigenen Projekten stehen nachvollziehbare Quellen, wiederholbare Pipelines und überprüfbare Ergebnisse im Mittelpunkt – vom Monitoring von Arzneimittellieferengpässen über Einzelhandelsberichte bis zur Qualität von Energiedaten.",
+    "projects_title": "Von Quelldaten zu nutzbaren Entscheidungen.",
+    "projects_page_intro": "Meine öffentlichen Projekte in Data Engineering, Business Intelligence und angewandter KI. Jedes Projekt dokumentiert Implementierung, Datenquellen und aktuellen Umfang."
   }
 };
