@@ -13,7 +13,7 @@ const assert = require('assert/strict');
   await page.goto('http://127.0.0.1:8080');
   await page.waitForTimeout(1000);
   assert.equal(await page.locator('[data-opening]').isVisible(),false);
-  assert.equal(await page.locator('#projects .project-card').count(),5);
+  assert.equal(await page.locator('#projects .project-card').count(),6);
   assert.equal(await page.locator('.skill-card').count(),6);
   assert.equal(await page.locator('#skills details').count(),6);
   assert.equal(await page.locator('.hero-title').innerText(),'Data Engineer | Analytics & Applied AI');
@@ -41,7 +41,7 @@ const assert = require('assert/strict');
   await page.reload(); assert.equal(await page.locator('html').getAttribute('lang'),'de');
   assert.equal(await page.locator('[data-opening]').isVisible(),false);
   await page.locator('[data-language="en"]').click();
-  for (const [category,count] of [['data',2],['analytics',4],['ai',2],['science',1],['all',5]]) {
+  for (const [category,count] of [['data',2],['analytics',5],['ai',2],['science',2],['all',6]]) {
     await page.locator(`[data-project-filter="${category}"]`).click();
     assert.equal(await page.locator('.project-card:visible').count(),count);
     assert.equal(await page.locator(`[data-project-filter="${category}"]`).getAttribute('aria-pressed'),'true');
@@ -61,8 +61,8 @@ const assert = require('assert/strict');
   await page.locator('[data-copy-email]').click();
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'darpen.bhandari@gmail.com');
   await page.goto('http://127.0.0.1:8080/projects.html');
-  assert.equal(await page.locator('.project-card').count(),11);
-  for (const [category,count] of [['data',4],['analytics',7],['ai',5],['science',2],['all',11]]) {
+  assert.equal(await page.locator('.project-card').count(),12);
+  for (const [category,count] of [['data',4],['analytics',8],['ai',5],['science',3],['all',12]]) {
     await page.locator(`[data-project-filter="${category}"]`).click();
     assert.equal(await page.locator('.project-card:visible').count(),count);
   }
@@ -117,7 +117,7 @@ const assert = require('assert/strict');
   await np.goto('http://127.0.0.1:8080'); assert.equal(await np.locator('.hero-copy').isVisible(),true);
   await np.locator('#skills summary').first().click();assert.equal(await np.locator('#skills details').first().getAttribute('open'),'');
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-  const result={passed:true,checks:['5 homepage / 11 index cards','6 keyboard-operable evidence disclosures','EN/DE switching and persistence','filter counts and aria-pressed on both pages','subject shortcuts and copy email','actual contact-form mailto navigation and encoded fields (headless)','320/375/768/1024/1440px layouts with no horizontal overflow','mobile menu','reduced motion including SVG','blocked storage','no-JS content and native disclosures','intro skip and once-per-session replay guard','unknown-language fallback','all EN/DE text and ARIA translation keys','no local HTTP or JS errors'],screenshots:4};
+  const result={passed:true,checks:['6 homepage / 12 index cards','6 keyboard-operable evidence disclosures','EN/DE switching and persistence','filter counts and aria-pressed on both pages','subject shortcuts and copy email','actual contact-form mailto navigation and encoded fields (headless)','320/375/768/1024/1440px layouts with no horizontal overflow','mobile menu','reduced motion including SVG','blocked storage','no-JS content and native disclosures','intro skip and once-per-session replay guard','unknown-language fallback','all EN/DE text and ARIA translation keys','no local HTTP or JS errors'],screenshots:4};
   fs.writeFileSync(path.join(out,'validation.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify(result,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

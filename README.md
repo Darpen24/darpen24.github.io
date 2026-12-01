@@ -75,3 +75,7 @@ GitHub Pages configuration was read through the API on 22 October 2026: legacy b
 Featured MedSupply Monitor and Retail Revenue Intelligence using screenshots from their public repositories. Updated profile copy, project index and skills with English/German equivalents. Added FastAPI, PostgreSQL, DuckDB, SQLite, BM25, LangChain, star schema and semantic modelling with project references. Existing employment history remains unchanged.
 
 Verified both pages in a browser, project filters, English/German switching, loaded screenshots and absence of browser console errors. Static checks covered local assets, unique IDs and disclosure targets. The optional Playwright regression suite was updated for the new project counts but was not run because Playwright is not installed. LinkedIn profile details could not be retrieved; this refresh uses the existing professional history and inspected public repositories. Private repositories were not added to the public site.
+
+## Lake MRV project
+
+Lake MRV is featured on the homepage and full project index with English/German descriptions, prototype scope and a private-source label. The source repository remains private. Skills now include ridge regression and bootstrap intervals.

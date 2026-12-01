@@ -103,7 +103,13 @@ window.portfolioCopy = {
     "hero_description": "Around five years across financial services and healthcare, working with Python, SQL, PySpark, Azure, Snowflake, dbt and Power BI. My personal projects extend that work into public-data pipelines, evidence retrieval and practical analytics applications.",
     "about_text": "I work at the intersection of data engineering and analytics: integrating source systems, building reliable transformations and making the results useful to reporting teams. My experience spans financial services and healthcare. In my own projects, I focus on traceable source data, repeatable pipelines and clear ways to inspect the results—from medicine-shortage monitoring to retail reporting and energy data quality.",
     "projects_title": "From source data to useful decisions.",
-    "projects_page_intro": "Explore my public projects across data engineering, business intelligence and applied AI. Each project includes its implementation, data sources and current scope."
+    "projects_page_intro": "Explore my public projects across data engineering, business intelligence and applied AI. Each project includes its implementation, data sources and current scope.",
+    "category_lake": "Environmental Analytics / Data Science",
+    "desc_lake": "Assess lake restoration scenarios with seasonal BACI impact estimates, a ridge regression baseline and greenhouse gas accounting.",
+    "architecture_lake": "Monthly CSV → Validation → BACI / Ridge → GHG accounting → Dashboard",
+    "limit_lake": "Independent research prototype using synthetic scenarios or unverified CSV uploads. Includes 10 passing model tests and a local Docker/Terraform deployment. Conditional estimates are not certified climate benefits. Source repository is private.",
+    "private_lake": "Private repository · Project overview",
+    "lake_skills": "Lake MRV demonstrates ridge regression, block bootstrap intervals and greenhouse gas accounting with synthetic scenarios; field validation remains future work."
   },
   "de": {
     "service_scope": "In Entwicklung. Datengenerierung und PostgreSQL-Basis sind fertig; spätere ELT-/dbt-/CI-/Cloud-Adapter-/Terraform-Phasen sind als in Prüfung oder nicht ausgeführt dokumentiert. Power BI und Airflow sind nicht implementiert. Kein Cloud-Deployment behauptet.",
@@ -208,6 +214,12 @@ window.portfolioCopy = {
     "hero_description": "Rund fünf Jahre Erfahrung in Financial Services und Healthcare mit Python, SQL, PySpark, Azure, Snowflake, dbt und Power BI. Meine eigenen Projekte ergänzen diese Arbeit um öffentliche Datenpipelines, Evidenzsuche und praktische Analytics-Anwendungen.",
     "about_text": "Ich verbinde Data Engineering und Analytics: Quellsysteme integrieren, zuverlässige Transformationen entwickeln und Ergebnisse für Reporting-Teams nutzbar machen. Meine Erfahrung umfasst Financial Services und Healthcare. In eigenen Projekten stehen nachvollziehbare Quellen, wiederholbare Pipelines und überprüfbare Ergebnisse im Mittelpunkt – vom Monitoring von Arzneimittellieferengpässen über Einzelhandelsberichte bis zur Qualität von Energiedaten.",
     "projects_title": "Von Quelldaten zu nutzbaren Entscheidungen.",
-    "projects_page_intro": "Meine öffentlichen Projekte in Data Engineering, Business Intelligence und angewandter KI. Jedes Projekt dokumentiert Implementierung, Datenquellen und aktuellen Umfang."
+    "projects_page_intro": "Meine öffentlichen Projekte in Data Engineering, Business Intelligence und angewandter KI. Jedes Projekt dokumentiert Implementierung, Datenquellen und aktuellen Umfang.",
+    "category_lake": "Umweltanalytik / Data Science",
+    "desc_lake": "Szenarien zur Seesanierung mit saisonalen BACI-Wirkungsschätzungen, einer Ridge-Regression als Baseline und Treibhausgasbilanzierung untersuchen.",
+    "architecture_lake": "Monatliche CSV → Validierung → BACI / Ridge → THG-Bilanz → Dashboard",
+    "limit_lake": "Unabhängiger Forschungsprototyp mit synthetischen Szenarien oder ungeprüften CSV-Uploads. Enthält 10 bestandene Modelltests und ein lokales Docker-/Terraform-Deployment. Bedingte Schätzungen sind keine zertifizierten Klimawirkungen. Das Quellcode-Repository ist privat.",
+    "private_lake": "Privates Repository · Projektübersicht",
+    "lake_skills": "Lake MRV demonstriert Ridge-Regression, Block-Bootstrap-Intervalle und Treibhausgasbilanzierung mit synthetischen Szenarien; die Feldvalidierung steht noch aus."
   }
 };
