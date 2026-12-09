@@ -1,0 +1,3 @@
+# 3D Engineering World
+
+Native WebGL 3D meshes, perspective camera, lighting and depth testing; no CDN or AI API required. Orbit by dragging the empty scene; pinch or use zoom buttons. Select by tapping a station or its label. In Move stations mode drag a 3D station object to reposition it on the ground plane. Reset restores the default layout. A robot guide uses the approved illustrated avatar as a screen texture; it is not a rigged likeness. The pipeline is synthetic and source links are real public portfolio evidence. Reduced-motion mode pauses animated objects by default. Accessible station list remains available without WebGL.
