@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darpen Bhandari | Data Engineer with an AI Twin</title>
+<meta name="claude:search" content="A dark, animated 3D portfolio for a data engineer. An opening animation streams data points through a pipeline until they form a person's face. The 3D point-cloud twin follows the cursor, blinks and changes expression while a ring of data pipeline stages orbits it. Visitors scroll through about, experience, projects, skills and contact, and can chat with the twin using quick questions. Feels like a sci-fi hologram personal website.">
+<meta name="description" content="Darpen Bhandari, Data Engineer in Mannheim. Data pipelines, analytics and applied AI, with an interactive 3D AI twin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: dark hologram world. Fixed WebGL canvas behind glass content panels. Cyan/teal glow, amber accent. */
+:root{--bg:#050c11;--panel:rgba(12,26,34,.62);--line:rgba(140,230,235,.16);--text:#eaf6f6;--muted:#97aab0;--cyan:#73e5e5;--teal:#38c6ac;--blue:#599dff;--amber:#e9c275;--mono:"DM Mono",ui-monospace,monospace;--sans:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
+a{color:inherit}img{max-width:100%;display:block}button{font:inherit;cursor:pointer}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.mono{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;color:var(--cyan)}
+h2{font-size:clamp(1.8rem,4.5vw,3rem);line-height:1.08;letter-spacing:-.03em;margin:.4rem 0 1.6rem}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+section{position:relative;z-index:2;padding:110px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="intro">
+
+<style>
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 60% 40%,transparent 40%,rgba(3,8,12,.75) 100%)}
+.node-label{position:fixed;z-index:1;pointer-events:none;font:500 .62rem var(--mono);letter-spacing:.1em;color:var(--cyan);text-transform:uppercase;white-space:nowrap;padding:.2rem .45rem;border:1px solid rgba(115,229,229,.35);border-radius:99px;background:rgba(5,14,18,.6);transform:translate(-50%,-160%);transition:opacity .4s}
+.bubble{position:fixed;z-index:6;max-width:250px;padding:.7rem .9rem;border-radius:16px 16px 16px 4px;background:rgba(10,30,36,.88);border:1px solid rgba(115,229,229,.45);font-size:.86rem;line-height:1.45;box-shadow:0 0 30px rgba(115,229,229,.18);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.bubble.show{opacity:1;transform:none}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div id="labels"></div>
+<div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+<style>
+.intro{position:fixed;inset:0;z-index:30;pointer-events:none;transition:opacity .8s}
+.intro.done{opacity:0}
+.intro .term{position:absolute;left:clamp(16px,5vw,64px);bottom:clamp(20px,7vh,70px);font:500 .78rem/1.9 var(--mono);color:#9fdedd;text-shadow:0 0 12px rgba(3,8,12,.9)}
+.intro .term div{opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+.intro .term div.on{opacity:1;transform:none}
+.intro .term b{color:var(--teal);font-weight:500}.intro .term i{color:var(--amber);font-style:normal}
+.intro .title{position:absolute;left:0;right:0;top:clamp(70px,12vh,120px);text-align:center;opacity:0;transform:translateY(10px) scale(.98);transition:all .8s}
+.intro .title.on{opacity:1;transform:none}
+.intro .title h2{margin:0;font-size:clamp(2rem,6vw,4rem)}.intro .title p{margin:.3rem 0 0;font:500 .8rem var(--mono);letter-spacing:.2em;color:var(--cyan)}
+.intro .bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--amber));transform-origin:left;animation:bar 6.2s linear forwards}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.skip{position:absolute;top:18px;right:18px;pointer-events:auto;padding:.5rem .9rem;border-radius:99px;border:1px solid var(--line);background:rgba(7,18,24,.75);color:var(--text);font:500 .72rem var(--mono);letter-spacing:.1em}
+body.intro nav,body.intro .hero-text,body.intro .fab{opacity:0;pointer-events:none}
+nav,.hero-text{transition:opacity .9s .2s}
+body.intro{overflow:hidden}
+@media(max-width:760px){.intro .title{top:auto;bottom:34vh}.intro .term{font-size:.68rem;bottom:16px}}
+</style>
+<div class="intro" id="intro" aria-label="Opening animation">
+  <button class="skip" id="skipIntro" type="button">Skip intro ›</button>
+  <div class="term">
+    <div data-at="150">&gt; booting <i>darpen.ai</i> ...</div>
+    <div data-at="800"><b>SOURCE</b> &nbsp; photo.jpg loaded</div>
+    <div data-at="1500"><b>INGEST</b> &nbsp; <span id="pointCount">16,000</span> pixels streamed</div>
+    <div data-at="2200"><b>TRANSFORM</b> depth map applied</div>
+    <div data-at="2900"><b>MODEL</b> &nbsp; face, blink and voice linked</div>
+    <div data-at="3600"><b>SERVE</b> &nbsp; twin online ✓</div>
+  </div>
+  <div class="title" data-at="4300"><h2>Darpen Bhandari</h2><p>DATA ENGINEER · ANALYTICS · AI</p></div>
+  <div class="bar"></div>
+</div>
+
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:8;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+nav.solid{background:rgba(5,12,17,.72);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;gap:.6rem;align-items:center;font-weight:800;text-decoration:none}
+.brand i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--cyan);font:500 .66rem var(--mono);color:var(--cyan);font-style:normal;box-shadow:0 0 16px rgba(115,229,229,.35)}
+.links{display:flex;gap:1.4rem;font-size:.82rem;font-weight:700;color:var(--muted)}.links a{text-decoration:none}.links a:hover{color:var(--cyan)}
+@media(max-width:760px){.links{display:none}}
+</style>
+<nav id="nav"><div class="wrap nav">
+  <a class="brand" href="#top"><i>DB</i>Darpen Bhandari</a>
+  <div class="links"><a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a><a href="../">Full portfolio ↗</a></div>
+</div></nav>
+
+<style>
+.hero{position:relative;z-index:2;text-shadow:0 2px 18px rgba(3,8,12,.9);min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:100px 0 60px}
+.hero-text{max-width:540px}
+.status{display:inline-flex;align-items:center;gap:.55rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,30,.6)}
+.status b{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font-size:clamp(2.9rem,8vw,5.6rem);line-height:.95;letter-spacing:-.05em;margin:1.2rem 0 .8rem}
+h1 span{background:linear-gradient(100deg,var(--cyan),var(--blue) 60%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{font:500 .9rem var(--mono);color:var(--amber);letter-spacing:.06em}
+.lead{color:#c9d8db;font-size:1.06rem;margin:1.1rem 0 1.8rem}
+.btns{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.15rem;border-radius:12px;border:1px solid var(--line);background:rgba(12,28,36,.7);color:var(--text);text-decoration:none;font-weight:700;font-size:.9rem;transition:transform .2s,border-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 22px rgba(115,229,229,.2)}
+.btn.primary{background:linear-gradient(120deg,#5fe0dc,#4f9cf6);color:#03151a;border:0}
+.hint{margin-top:2.2rem;color:var(--muted);font-size:.8rem}
+.fallback-photo{display:none;width:220px;border-radius:20px;margin-bottom:1rem;border:1px solid var(--line)}
+.no-webgl .fallback-photo{display:block}
+@media(max-width:760px){.hero{align-items:flex-end;padding-top:52vh}.hero-text{max-width:none}h1{margin-top:.8rem}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-text">
+      <img class="fallback-photo" src="photo.jpg" alt="Portrait of Darpen Bhandari">
+      <div class="status mono"><b></b>Mannheim, Germany · Open to work</div>
+      <h1>Hi, I'm <span>Darpen.</span></h1>
+      <div class="role">DATA ENGINEER · ANALYTICS · APPLIED AI</div>
+      <p class="lead">I build data pipelines and dashboards that people can trust. The face next to this text is my data twin, built from about 16,000 points of my real photo. Move your mouse, scroll, or ask it something.</p>
+      <div class="btns">
+        <button class="btn primary" id="openChat" type="button">💬 Ask my AI twin</button>
+        <button class="btn" id="modeBtn" type="button">🎭 Anime me</button>
+        <a class="btn" href="#projects">View projects</a>
+        <a class="btn" href="https://github.com/Darpen24">GitHub ↗</a>
+      </div>
+      <div class="hint mono">Tip: click the face, or switch to anime me</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.about{display:grid;grid-template-columns:320px 1fr;gap:2.2rem;align-items:start}
+.holo{position:relative;border-radius:24px;overflow:hidden;transform-style:preserve-3d;transition:transform .15s;border:1px solid rgba(115,229,229,.35);box-shadow:0 0 40px rgba(115,229,229,.15)}
+.holo img{width:100%;filter:saturate(.9) contrast(1.05)}
+.holo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0 48%,rgba(115,229,229,.12) 50%,transparent 52%) 0 0/100% 8px,linear-gradient(160deg,rgba(115,229,229,.18),transparent 45%,rgba(89,157,255,.2));mix-blend-mode:screen;pointer-events:none}
+.about .glass{padding:1.8rem}
+.about p{color:#c9d8db;margin:0 0 1rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1.4rem}
+.stat{padding:1rem;border-radius:16px;border:1px solid var(--line);background:rgba(6,18,24,.55)}
+.stat strong{display:block;font-size:1.9rem;letter-spacing:-.03em;color:var(--cyan)}
+.stat span{font-size:.78rem;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.chip{font:500 .72rem var(--mono);padding:.35rem .65rem;border-radius:99px;border:1px solid var(--line);color:#cfe7e9;background:rgba(8,22,28,.6)}
+@media(max-width:860px){.about{grid-template-columns:1fr}.holo{max-width:280px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section id="about" data-mood="happy" data-say="Hey! This is the human version of me. Same beard, fewer bugs.">
+  <div class="wrap">
+    <div class="mono">01 / About</div>
+    <h2>I turn messy source data<br>into something useful.</h2>
+    <div class="about">
+      <div class="holo" id="holo"><img src="photo.jpg" alt="Portrait of Darpen Bhandari"></div>
+      <div class="glass">
+        <p>I work where data engineering meets analytics. I connect source systems, build transformations that hold up and make the results easy to read for reporting teams.</p>
+        <p>I spent about five years in financial services and healthcare, working with Python, SQL, PySpark, Azure, Snowflake, dbt and Power BI. I'm finishing my M.Sc. in Applied Data Science and Analytics at SRH Hochschule Heidelberg, and my team took 2nd place at the Paretos hackathon.</p>
+        <div class="facts"><span class="chip">📍 Mannheim</span><span class="chip">English: Fluent</span><span class="chip">German: Fluent</span><span class="chip">Hindi · Marathi · Gujarati</span></div>
+        <div class="stats">
+          <div class="stat"><strong data-count="5">0</strong><span>years experience</span></div>
+          <div class="stat"><strong data-count="22">0</strong><span>enterprise apps</span></div>
+          <div class="stat"><strong data-count="6">0</strong><span>engineers led</span></div>
+          <div class="stat"><strong data-count="40" data-suffix="%">0</strong><span>less manual reporting</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.timeline{position:relative;display:grid;gap:1.2rem;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--blue),transparent)}
+.job{position:relative;padding:1.4rem 1.5rem}
+.job::before{content:"";position:absolute;left:-27px;top:1.7rem;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.job h3{margin:.2rem 0;font-size:1.2rem}.job .org{color:var(--amber);font-weight:700;font-size:.9rem}
+.job ul{margin:.8rem 0 0;padding-left:1.1rem;color:#c3d3d6;font-size:.93rem}.job li{margin:.3rem 0}
+.job .facts{margin-top:.9rem}
+</style>
+<section id="experience" data-mood="confident" data-say="Five years of keeping data flowing. Here's where it happened.">
+  <div class="wrap">
+    <div class="mono">02 / Experience</div>
+    <h2>Where I've worked</h2>
+    <div class="timeline">
+      <article class="job glass"><div class="mono">12/2025 to 05/2026 · Healthcare</div>
+        <h3>Student Assistant, Data and System Analytics</h3><div class="org">University Hospital Heidelberg</div>
+        <ul><li>Connected qTest Manager and Matrix42 through REST and Kafka, loading data into Snowflake with Python and FastAPI.</li>
+        <li>Built incremental dbt models with merge logic, macros and freshness tests.</li>
+        <li>Built Power BI and DAX reports for SLA, ticket volume and resolution time, with eight agreed KPI definitions.</li>
+        <li>Cut manual reporting by about 40% and data mismatches by about 20%.</li></ul>
+        <div class="facts"><span class="chip">Python</span><span class="chip">Kafka</span><span class="chip">Snowflake</span><span class="chip">dbt</span><span class="chip">Power BI</span></div></article>
+      <article class="job glass"><div class="mono">04/2021 to 10/2023 · Financial services</div>
+        <h3>Data Engineer</h3><div class="org">Hexaware Technologies</div>
+        <ul><li>Worked across 22 trading, portfolio and compliance applications and led a team of six.</li>
+        <li>Built Azure Data Factory and Databricks pipelines with ADLS Gen2, Delta Lake and Snowflake.</li>
+        <li>Moved Bronze, Silver and Gold data from Parquet to Delta Lake with PySpark.</li>
+        <li>Set up deployments with Terraform and Azure DevOps CI/CD.</li></ul>
+        <div class="facts"><span class="chip">ADF</span><span class="chip">Databricks</span><span class="chip">PySpark</span><span class="chip">Delta Lake</span><span class="chip">Terraform</span></div></article>
+      <article class="job glass"><div class="mono">03/2019 to 04/2021 · Financial services</div>
+        <h3>Junior Data Engineer</h3><div class="org">Hexaware Technologies</div>
+        <ul><li>Wrote Python, SQL and PySpark workflows with incremental loads and failure handling.</li>
+        <li>Worked with ADF, Kafka, ADLS Gen2, Snowflake and Azure SQL for analytics datasets.</li>
+        <li>Added automated data quality checks and delivered Power BI and Tableau reports.</li></ul>
+        <div class="facts"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Azure SQL</span><span class="chip">Tableau</span></div></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.card{position:relative;padding:1.4rem;transform-style:preserve-3d;transition:transform .2s,border-color .2s;text-decoration:none;display:flex;flex-direction:column;overflow:hidden}
+.card:hover{border-color:rgba(115,229,229,.5)}
+.card::before{content:"";position:absolute;inset:-1px;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(115,229,229,.14),transparent 45%);pointer-events:none}
+.card .tag{font:500 .66rem var(--mono);color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
+.card h3{margin:.5rem 0 .4rem;font-size:1.12rem}.card p{color:#bccdd0;font-size:.9rem;margin:0 0 1rem;flex:1}
+.flow{font:500 .66rem var(--mono);color:var(--cyan);opacity:.85;margin-bottom:.9rem}
+.card .go{font-weight:700;font-size:.82rem;color:var(--cyan)}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+<section id="projects" data-mood="excited" data-say="My favourite part. Tap a card to see the code.">
+  <div class="wrap">
+    <div class="mono">03 / Projects</div>
+    <h2>Things I've built</h2>
+    <div class="grid">
+      <a class="card glass" href="https://github.com/Darpen24/medsupply-monitor"><span class="tag">Data Engineering · AI</span><h3>MedSupply Monitor</h3><p>Tracks reported medicine shortages in Germany with checked source snapshots, change detection and evidence search.</p><div class="flow">BfArM CSV → Validate → Snapshot → dbt → Power BI</div><span class="go">View on GitHub ↗</span></a>
+      <a class="card glass" href="https://github.com/Darpen24/DB-Train-Delay"><span class="tag">Data Engineering · BI</span><h3>DB Train Delay</h3><p>Compares German rail reliability with API ingestion, layered processing and a Streamlit dashboard.</p><div class="flow">API → Bronze → Silver → Gold → dbt</div><span class="go">View on GitHub ↗</span></a>
+      <a class="card glass" href="https://github.com/Darpen24/retail-revenue-powerbi"><span class="tag">Analytics · BI</span><h3>Retail Revenue Intelligence</h3><p>A Power BI revenue dashboard on historical retail data, with a star schema, DAX measures and a data quality audit.</p><div class="flow">Excel → Power Query → Star schema → DAX</div><span class="go">View on GitHub ↗</span></a>
+      <a class="card glass" href="https://github.com/Darpen24/incident-triage-agent"><span class="tag">Applied AI</span><h3>Incident Triage Agent</h3><p>Turns IT tickets into categories, runbook matches and reviewed drafts with LangGraph routing.</p><div class="flow">Ticket → Classify → Runbook → Route → Draft</div><span class="go">View on GitHub ↗</span></a>
+      <a class="card glass" href="https://github.com/Darpen24/Smart-Energy-Forecasting-and-Optimization-Using-Real-Time-Data-Deep-Learning-and-LLM-Driven-Insights"><span class="tag">Master's thesis · ML</span><h3>Smart Energy Forecasting</h3><p>Real-time energy data, deep learning forecasts and LLM-written insights for smarter energy use.</p><div class="flow">Live data → LSTM → Optimise → LLM insights</div><span class="go">View on GitHub ↗</span></a>
+      <a class="card glass" href="https://github.com/Darpen24/runbook-rag"><span class="tag">Applied AI</span><h3>Runbook RAG</h3><p>Search over Markdown runbooks with chunked retrieval, so support teams find the right fix faster.</p><div class="flow">Markdown → Chunk → Retrieve → Answer</div><span class="go">View on GitHub ↗</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem}
+.skill{padding:1.4rem}.skill h3{margin:0 0 .9rem;font-size:1rem;display:flex;align-items:center;gap:.5rem}
+.skill h3::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c,var(--cyan));box-shadow:0 0 10px var(--c,var(--cyan))}
+.skill .facts{margin:0}.skill .chip{transition:transform .2s,border-color .2s}.skill .chip:hover{transform:translateY(-2px);border-color:var(--c,var(--cyan))}
+@media(max-width:700px){.skills{grid-template-columns:1fr}}
+</style>
+<section id="skills" data-mood="thinking" data-say="Let me think... yes, I've actually used all of these.">
+  <div class="wrap">
+    <div class="mono">04 / Skills</div>
+    <h2>My toolbox</h2>
+    <div class="skills">
+      <div class="skill glass" style="--c:var(--cyan)"><h3>Data engineering</h3><div class="facts"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">PySpark</span><span class="chip">dbt</span><span class="chip">Kafka</span><span class="chip">Airflow</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Data modelling</span><span class="chip">Data quality</span></div></div>
+      <div class="skill glass" style="--c:var(--blue)"><h3>Cloud and platform</h3><div class="facts"><span class="chip">Azure</span><span class="chip">Data Factory</span><span class="chip">ADLS Gen2</span><span class="chip">Databricks</span><span class="chip">Delta Lake</span><span class="chip">Snowflake</span><span class="chip">AWS Glue</span><span class="chip">GCP</span></div></div>
+      <div class="skill glass" style="--c:var(--amber)"><h3>Analytics and BI</h3><div class="facts"><span class="chip">Power BI</span><span class="chip">DAX</span><span class="chip">Power Query</span><span class="chip">SAP Analytics Cloud</span><span class="chip">Tableau</span><span class="chip">Streamlit</span><span class="chip">A/B tests</span></div></div>
+      <div class="skill glass" style="--c:var(--teal)"><h3>DevOps and AI</h3><div class="facts"><span class="chip">Terraform</span><span class="chip">Docker</span><span class="chip">Azure DevOps</span><span class="chip">CI/CD</span><span class="chip">LangGraph</span><span class="chip">RAG</span><span class="chip">XGBoost</span><span class="chip">LSTM</span></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{padding:2.2rem;display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center}
+.contact p{color:#c3d3d6}
+.mail{font-size:clamp(1.1rem,3vw,1.5rem);font-weight:800;word-break:break-all}
+.copied{color:var(--teal);font-size:.82rem;margin-left:.4rem}
+footer{position:relative;z-index:2;text-align:center;padding:40px 0 60px;color:var(--muted);font-size:.8rem}
+@media(max-width:760px){.contact{grid-template-columns:1fr}}
+</style>
+<section id="contact" data-mood="happy" data-say="Want to work together? I'd love to hear from you!">
+  <div class="wrap">
+    <div class="mono">05 / Contact</div>
+    <h2>Let's talk</h2>
+    <div class="contact glass">
+      <div>
+        <p>I'm open to Data Engineer, Analytics Engineer and Data Analyst roles in Germany, Luxembourg and the Netherlands. Startups very welcome.</p>
+        <div class="mail" id="mail">darpen.bhandari@gmail.com</div>
+        <button class="btn" id="copyMail" type="button" style="margin-top:1rem">Copy email</button><span class="copied" id="copied"></span>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="mailto:darpen.bhandari@gmail.com">Write an email</a>
+        <a class="btn" href="https://www.linkedin.com/in/darpen-bhandari/">LinkedIn ↗</a>
+        <a class="btn" href="https://github.com/Darpen24">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>© 2026 Darpen Bhandari · Built with Three.js · The AI twin answers from this page only</footer>
+
+<style>
+.chat{position:fixed;right:18px;bottom:18px;z-index:9;width:min(370px,calc(100% - 36px));max-height:min(560px,75vh);display:flex;flex-direction:column;border-radius:22px;background:rgba(7,18,24,.92);border:1px solid rgba(115,229,229,.35);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(115,229,229,.12);backdrop-filter:blur(16px);transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:all .3s}
+.chat.open{transform:none;opacity:1;pointer-events:auto}
+.chat-head{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;border-bottom:1px solid var(--line)}
+.chat-head strong{font-size:.95rem}.chat-head button{background:none;border:0;color:var(--muted);font-size:1.3rem}
+.msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.msg{max-width:85%;padding:.6rem .8rem;border-radius:14px;font-size:.88rem;line-height:1.45}
+.msg.bot{background:rgba(115,229,229,.1);border:1px solid rgba(115,229,229,.25);align-self:flex-start}
+.msg.me{background:linear-gradient(120deg,#5fe0dc,#4f9cf6);color:#03151a;align-self:flex-end;font-weight:600}
+.quick{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1rem .7rem}
+.quick button{font:500 .7rem var(--mono);padding:.4rem .6rem;border-radius:99px;border:1px solid var(--line);background:rgba(10,26,32,.8);color:#cfe7e9}
+.quick button:hover{border-color:var(--cyan)}
+.chat form{display:flex;gap:.5rem;padding:.8rem;border-top:1px solid var(--line)}
+.chat input{flex:1;min-width:0;padding:.7rem .8rem;border-radius:12px;border:1px solid var(--line);background:rgba(3,10,14,.8);color:var(--text);font:inherit;font-size:16px}
+.chat input:focus{outline:none;border-color:var(--cyan)}
+.chat form button{padding:0 1rem;border-radius:12px;border:0;background:var(--cyan);color:#03151a;font-weight:800}
+.fab{position:fixed;right:18px;bottom:18px;z-index:8;padding:.8rem 1.1rem;border-radius:99px;border:1px solid rgba(115,229,229,.5);background:rgba(7,20,26,.85);color:var(--text);font-weight:700;font-size:.85rem;box-shadow:0 0 24px rgba(115,229,229,.25);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s}
+.fab.show{opacity:1;pointer-events:auto}
+</style>
+<button class="fab" id="fab" type="button">💬 Ask me</button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with Darpen's AI twin">
+  <div class="chat-head"><div><strong>Darpen AI</strong><div class="mono" style="font-size:.6rem">Answers from this portfolio</div></div><button type="button" id="closeChat" aria-label="Close chat">×</button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="quick" id="quick"></div>
+  <form id="chatForm"><input id="chatInput" placeholder="Ask about my work..." autocomplete="off" aria-label="Your question"><button type="submit">Send</button></form>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+
+<script>
+// ---------- Page UI (works without WebGL) ----------
+(()=>{
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:true});
+// counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,end=+el.dataset.count,suf=el.dataset.suffix||(end===5?'+':'');let t0=null;
+  const step=t=>{t0??=t;const p=Math.min((t-t0)/1100,1);el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);io.unobserve(el)}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));
+// tilt cards
+const tilt=(el,amt)=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  el.style.transform=`perspective(800px) rotateX(${(.5-y)*amt}deg) rotateY(${(x-.5)*amt}deg) translateZ(0)`;el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%')});
+  el.addEventListener('pointerleave',()=>el.style.transform='')};
+document.querySelectorAll('.card').forEach(c=>tilt(c,8));tilt(document.getElementById('holo'),14);
+// copy email
+document.getElementById('copyMail').addEventListener('click',async()=>{const c=document.getElementById('copied');
+  try{await navigator.clipboard.writeText('darpen.bhandari@gmail.com');c.textContent='Copied!'}catch{c.textContent='Select the address above to copy'}setTimeout(()=>c.textContent='',2500)});
+})();
+</script>
+
+<script>
+// ---------- Twin brain: rule-based answers from portfolio content ----------
+window.TwinBrain={
+  quick:["What do you do?","Your experience?","Best project?","Tech stack?","Do you speak German?","Can I hire you?"],
+  answers:[
+    {k:["hire","job","available","open","work with","recruit","role"],mood:"excited",a:"Yes! I'm open to Data Engineer, Analytics Engineer and Data Analyst roles in Germany, Luxembourg and the Netherlands. Email me at darpen.bhandari@gmail.com."},
+    {k:["german","deutsch","language","speak","english"],mood:"happy",a:"Ja! I speak English and German fluently, plus Hindi, Marathi and Gujarati."},
+    {k:["experience","worked","career","hexaware","heidelberg","uniklinikum","job history"],mood:"confident",a:"About five years. At Hexaware I built ADF and Databricks pipelines across 22 financial apps and led six engineers. At University Hospital Heidelberg I connected ticket systems to Snowflake and cut manual reporting by about 40%."},
+    {k:["project","built","portfolio","github","best","favourite","favorite"],mood:"excited",a:"My favourite is MedSupply Monitor. It tracks medicine shortages in Germany from official BfArM data, with change detection, dbt models and evidence search. Check the Projects section!"},
+    {k:["stack","tool","tech","skill","use","know"],mood:"thinking",a:"Python, SQL, PySpark, dbt, Kafka, Azure Data Factory, Databricks, Delta Lake, Snowflake, Power BI with DAX, Terraform and Docker. For AI: LangGraph, RAG and some ML with XGBoost and LSTM."},
+    {k:["study","master","degree","university","srh","thesis","education"],mood:"happy",a:"I'm finishing an M.Sc. in Applied Data Science and Analytics at SRH Hochschule Heidelberg. My thesis is on smart energy forecasting with real-time data, deep learning and LLM insights."},
+    {k:["where","live","location","based","city","mannheim"],mood:"happy",a:"I live in Mannheim, Germany. Originally from India."},
+    {k:["hackathon","paretos","award","win"],mood:"excited",a:"My team took 2nd place at the Paretos hackathon. Good times!"},
+    {k:["what do you do","who are you","about","yourself","intro","hello","hi","hey"],mood:"happy",a:"I'm Darpen's AI twin. He's a data engineer who builds pipelines, data models and dashboards so teams can trust their numbers. Ask me about his experience, projects or skills."},
+    {k:["contact","email","mail","reach","linkedin"],mood:"happy",a:"Email darpen.bhandari@gmail.com or find me on LinkedIn as darpen-bhandari."},
+    {k:["real","ai","robot","human","are you"],mood:"thinking",a:"I'm a small rule-based twin that lives in this page. I only know what's on this portfolio, so the real Darpen is better for deep questions."}
+  ],
+  reply(q){q=q.toLowerCase();let best=null,score=0;for(const r of this.answers){const s=r.k.reduce((n,k)=>n+(q.includes(k)?k.length:0),0);if(s>score){score=s;best=r}}
+    return best||{mood:"concern",a:"Hmm, I don't know that one. Try asking about my experience, projects, skills or how to contact me."}}
+};
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas=document.getElementById('scene');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=matchMedia('(max-width:760px)').matches;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,alpha:true,powerPreference:'high-performance'})}
+catch(e){document.documentElement.classList.add('no-webgl');throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:1.75));
+renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050c11,.055);
+const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100);camera.position.set(0,.2,8);
+
+const CYAN=new THREE.Color(0x73e5e5),BLUE=new THREE.Color(0x599dff),TEAL=new THREE.Color(0x38c6ac),AMBER=new THREE.Color(0xe9c275);
+
+// ---------- background particles ----------
+const PN=mobile?700:1800,pg=new THREE.BufferGeometry(),pp=new Float32Array(PN*3),ps=new Float32Array(PN);
+for(let i=0;i<PN;i++){pp[i*3]=(Math.random()-.5)*30;pp[i*3+1]=(Math.random()-.5)*18;pp[i*3+2]=-Math.random()*20+3;ps[i]=Math.random()}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('seed',new THREE.BufferAttribute(ps,1));
+const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uPx:{value:renderer.getPixelRatio()}},
+ vertexShader:`attribute float seed;uniform float uTime;uniform float uPx;varying float vA;void main(){vec3 p=position;p.y+=sin(uTime*.2+seed*6.28)*.4;p.x+=cos(uTime*.15+seed*12.)*.3;
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.5+seed*2.5)*uPx*(6./-mv.z);vA=.25+.75*fract(seed*7.+uTime*.05);}`,
+ fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vec3(.45,.9,.9),(1.-d*2.)*vA*.7);}`});
+const stars=new THREE.Points(pg,pMat);scene.add(stars);
+
+// floor grid
+const grid=new THREE.GridHelper(40,40,0x1b4a52,0x0e2a30);grid.position.y=-3.2;grid.material.transparent=true;grid.material.opacity=.35;scene.add(grid);
+
+// ---------- AI twin: anime-style 3D Darpen ----------
+const twin=new THREE.Group();scene.add(twin);
+const headPivot=new THREE.Group();twin.add(headPivot);
+const holoMat=(base,rim,alpha=.16)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uBase:{value:base},uRim:{value:rim},uA:{value:alpha},uGlow:{value:0}},
+ vertexShader:`varying vec3 vN;varying vec3 vV;varying float vY;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;vY=(modelMatrix*vec4(position,1.)).y;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uTime;uniform vec3 uBase;uniform vec3 uRim;uniform float uA;uniform float uGlow;varying vec3 vN;varying vec3 vV;varying float vY;
+ void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),3.);float band=smoothstep(.97,1.,sin(vY*2.-uTime*1.4));
+ gl_FragColor=vec4(uRim*f*(.9+uGlow*.8),1.);}`});
+const mats=[];
+// toon shading
+const gradTex=new THREE.DataTexture(new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]),3,1,THREE.RGBAFormat);gradTex.minFilter=gradTex.magFilter=THREE.NearestFilter;gradTex.needsUpdate=true;
+const toon=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gradTex});
+const SKIN=0xc68863,HAIR=0x2b2433,BEARD=0x1c1412,SUIT=0x1a1d24;
+const inkMat=new THREE.MeshBasicMaterial({color:0x07090c,side:THREE.BackSide});
+const outline=(mesh,k=1.035)=>{const o=new THREE.Mesh(mesh.geometry,inkMat);o.scale.setScalar(k);mesh.add(o);return mesh};
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const key=new THREE.DirectionalLight(0xfff1e0,1.6);key.position.set(2.5,3,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x73e5e5,1.4);rim.position.set(-4,1.5,-3);scene.add(rim);
+// head shape: ellipsoid with a narrower anime jaw
+const SX=.86,SY=1.02,SZ=.9;
+const fx=y=>1-.32*Math.pow(Math.max(0,-y/SY),1.5),gz=y=>1-.1*Math.pow(Math.max(0,-y/SY),2);
+function headGeo(){const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){let x=p.getX(i)*SX,y=p.getY(i)*SY,z=p.getZ(i)*SZ;x*=fx(y);z*=gz(y);if(y<-.6&&z>0)z+=.05*((-y-.6)/.42);p.setXYZ(i,x,y,z)}
+ g.computeVertexNormals();return g}
+const surfZ=(X,Y)=>{const x=X/fx(Y);return SZ*Math.sqrt(Math.max(0,1-(x/SX)**2-(Y/SY)**2))*gz(Y)+(Y<-.6?.05*((-Y-.6)/.42):0)};
+const hGeo=headGeo();
+const head=outline(new THREE.Mesh(hGeo,toon(SKIN)),1.03);headPivot.add(head);
+// cyan AI aura around the head
+const headMat=holoMat(new THREE.Color(0),new THREE.Color(0x73e5e5));mats.push(headMat);
+const aura=new THREE.Mesh(hGeo,headMat);aura.scale.set(1.1,1.08,1.1);aura.position.y=.03;headPivot.add(aura);
+// ears + small AI earpiece
+for(const s of[-1,1]){const ear=outline(new THREE.Mesh(new THREE.SphereGeometry(1,20,14),toon(SKIN)));ear.scale.set(.07,.16,.11);ear.position.set(s*.85,.02,-.05);headPivot.add(ear);
+ const piece=new THREE.Mesh(new THREE.TorusGeometry(.09,.022,8,24),new THREE.MeshBasicMaterial({color:CYAN}));piece.position.set(s*.93,.02,-.05);piece.rotation.y=Math.PI/2;headPivot.add(piece)}
+// beard: lower part of the face shell, leaving skin around the mouth
+function beardGeo(){const src=hGeo.toNonIndexed(),p=src.attributes.position,keep=[];
+ for(let i=0;i<p.count;i+=3){let ok=false;for(let k=0;k<3;k++){const x=p.getX(i+k),y=p.getY(i+k),z=p.getZ(i+k);
+  const inBeard=(y<-.3&&z>-.2)&&(y<-.44||Math.abs(x)>.58);const mouthGap=Math.abs(x)<.27&&y>-.66&&y<-.4&&z>.4;if(inBeard&&!mouthGap){ok=true;break}ok=false}
+  if(ok)for(let k=0;k<3;k++)keep.push(p.getX(i+k),p.getY(i+k),p.getZ(i+k))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(keep,3));g.computeVertexNormals();return g}
+const beard=new THREE.Mesh(beardGeo(),toon(BEARD));beard.scale.setScalar(1.012);headPivot.add(beard);
+// mustache
+const mCurve=new THREE.CatmullRomCurve3([[-.3,-.44],[-.15,-.38],[0,-.395],[.15,-.38],[.3,-.44]].map(([x,y])=>new THREE.Vector3(x,y,surfZ(x,y)+.035)));
+headPivot.add(new THREE.Mesh(new THREE.TubeGeometry(mCurve,24,.026,8,false),toon(BEARD)));
+// hair: cap + swept-up quiff spikes
+const hairMat=toon(HAIR);
+const cap=outline(new THREE.Mesh(new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,1.25),hairMat),1.03);cap.scale.set(SX*1.07,SY*1.05,SZ*1.08);cap.rotation.x=-.12;cap.position.set(0,.02,-.02);headPivot.add(cap);
+const spikes=[[0,.95,.45,.0,-.55,.34],[-.22,.96,.38,.2,-.5,.3],[.22,.96,.38,-.2,-.5,.3],[-.42,.86,.25,.45,-.35,.27],[.42,.86,.25,-.45,-.35,.27],[0,1.02,.1,0,-.9,.3],[-.25,1,0,.25,-1,.28],[.25,1,0,-.25,-1,.28],[0,.95,-.3,0,-1.4,.28],[-.55,.7,-.1,.7,-.9,.24],[.55,.7,-.1,-.7,-.9,.24]];
+for(const[x,y,z,rz,rx,s]of spikes){const c=outline(new THREE.Mesh(new THREE.ConeGeometry(s*.6,s*1.5,6),hairMat),1.06);c.position.set(x,y,z);c.rotation.set(rx,0,rz);headPivot.add(c)}
+for(const s of[-1,1]){const sb=new THREE.Mesh(new THREE.BoxGeometry(.07,.42,.22),toon(BEARD));sb.position.set(s*.8,-.1,.12);sb.rotation.y=s*.5;headPivot.add(sb)}
+// anime eyes
+const eyes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*.3,.05,surfZ(.3,.05)+.03);g.rotation.y=s*.32;headPivot.add(g);
+ const inner=new THREE.Group();g.add(inner);
+ const sclera=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xfdfbf7}));sclera.scale.set(.15,.16,1);inner.add(sclera);
+ const iris=new THREE.Group();inner.add(iris);iris.position.z=.004;
+ iris.add(new THREE.Mesh(new THREE.CircleGeometry(.105,28),new THREE.MeshBasicMaterial({color:0x4a2c1a})));
+ const pupil=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshBasicMaterial({color:0x080507}));pupil.position.z=.002;iris.add(pupil);
+ const hl=new THREE.Mesh(new THREE.CircleGeometry(.032,16),new THREE.MeshBasicMaterial({color:0xffffff}));hl.position.set(.035,.04,.004);iris.add(hl);
+ const hl2=new THREE.Mesh(new THREE.CircleGeometry(.015,12),new THREE.MeshBasicMaterial({color:0xbff7f5}));hl2.position.set(-.035,-.035,.004);iris.add(hl2);
+ const lash=new THREE.Mesh(new THREE.TorusGeometry(.155,.025,6,24,Math.PI),new THREE.MeshBasicMaterial({color:0x07090c}));lash.position.z=.01;g.add(lash);
+ return{g,inner,iris,lash,s}});
+// brows
+const brows=[-1,1].map(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.065,.05),toon(HAIR));b.position.set(s*.31,.33,surfZ(.31,.33)+.02);b.rotation.y=s*.36;headPivot.add(b);return{b,s}});
+// nose
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),toon(0xb37452));nose.scale.set(.8,1,.9);nose.position.set(0,-.18,surfZ(0,-.18)+.01);headPivot.add(nose);
+// blush
+const blush=[-1,1].map(s=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.1,20),new THREE.MeshBasicMaterial({color:0xff7a8a,transparent:true,opacity:0,depthWrite:false}));m.scale.y=.55;m.position.set(s*.42,-.2,surfZ(.42,-.2)+.01);m.rotation.y=s*.45;headPivot.add(m);return m});
+// mouth: two ribbons updated per frame
+const MN=26;
+function lip(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MN*2*3),3));const idx=[];
+ for(let i=0;i<MN-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x3a1712,side:THREE.DoubleSide}));m.frustumCulled=false;headPivot.add(m);return m}
+const upper=lip(),lower=lip();
+const mouthInner=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x5a1c1c}));headPivot.add(mouthInner);
+function updateMouth(w,curve,open){const Y0=-.53;const set=(m,up)=>{const a=m.geometry.attributes.position.array;
+ for(let i=0;i<MN;i++){const x=i/(MN-1)*2-1,X=x*w*.42,shape=1-x*x;let y=Y0+curve*.08*(x*x-.35);y+=(up?1:-1)*open*shape*(up?.03:.09);
+  for(let k=0;k<2;k++){const yy=y+(k?.014:-.014)*(.4+.6*shape);const j=(i*2+k)*3;a[j]=X;a[j+1]=yy;a[j+2]=surfZ(X,yy)+.03}}
+ m.geometry.attributes.position.needsUpdate=true};set(upper,true);set(lower,false);
+ mouthInner.scale.set(w*.4,Math.max(.001,open*.06),1);mouthInner.position.set(0,Y0-.03*open-curve*.015,surfZ(0,Y0)+.026);mouthInner.visible=open>.05}
+// neck, turtleneck and suit
+const neck=outline(new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.6,24),toon(SKIN)));neck.position.y=-1.2;twin.add(neck);
+const collar=outline(new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.32,28),toon(0x0d0e11)));collar.position.y=-1.52;twin.add(collar);
+const shoulders=outline(new THREE.Mesh(new THREE.SphereGeometry(1,48,24,0,Math.PI*2,0,Math.PI/2),toon(SUIT)),1.02);shoulders.scale.set(1.75,.72,.8);shoulders.position.y=-2.25;twin.add(shoulders);
+for(const s of[-1,1]){const lap=new THREE.Mesh(new THREE.BoxGeometry(.32,.75,.05),toon(0x262a33));lap.position.set(s*.33,-1.85,.62);lap.rotation.set(-.55,s*-.25,s*.35);twin.add(lap)}
+const bodyMat=holoMat(new THREE.Color(0),new THREE.Color(0x599dff));mats.push(bodyMat);
+const bodyAura=new THREE.Mesh(shoulders.geometry,bodyMat);bodyAura.scale.set(1.8,.76,.84);bodyAura.position.y=-2.25;twin.add(bodyAura);
+// halo
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.75,.012,8,90),new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:.8}));halo.position.y=1.7;halo.rotation.x=Math.PI/2.2;headPivot.add(halo);
+
+// ---------- pipeline ring ----------
+const ring=new THREE.Group();twin.add(ring);ring.rotation.set(1.18,0,-.18);
+const R=2.5,stages=["Source","Ingest","Transform","Model","Serve","AI"],stageCol=[CYAN,TEAL,BLUE,BLUE,AMBER,new THREE.Color(0xc07dff)];
+const curve=new THREE.EllipseCurve(0,0,R,R*.92,0,Math.PI*2);const cpts=curve.getPoints(160).map(p=>new THREE.Vector3(p.x,p.y,0));
+const ringLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cpts),new THREE.LineBasicMaterial({color:CYAN,transparent:true,opacity:.35}));ring.add(ringLine);
+const nodes=stages.map((n,i)=>{const t=i/stages.length,p=curve.getPoint(t);const m=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),new THREE.MeshBasicMaterial({color:stageCol[i]}));m.position.set(p.x,p.y,0);ring.add(m);
+ const halo2=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshBasicMaterial({color:stageCol[i],transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false}));m.add(halo2);
+ const el=document.createElement('div');el.className='node-label';el.textContent=n;document.getElementById('labels').appendChild(el);return{m,el,t}});
+const packets=Array.from({length:mobile?8:14},(_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),new THREE.MeshBasicMaterial({color:i%3?CYAN:AMBER}));ring.add(m);return{m,o:i/(mobile?8:14),sp:.035+Math.random()*.02}});
+
+// ---------- data twin: point cloud sampled from Darpen's real photo ----------
+const dataTwin=new THREE.Group();dataTwin.scale.setScalar(.82);twin.add(dataTwin);
+const STAGE_POS=stages.map((_,i)=>{const a=i/stages.length*Math.PI*2+Math.PI/2;return new THREE.Vector3(Math.cos(a)*4.2,Math.sin(a)*2.6,-1.5+Math.sin(a*2)*.8)});
+const dtMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.NormalBlending,
+ uniforms:{uTime:{value:0},uAssemble:{value:reduce?1:0},uBlink:{value:0},uOpen:{value:0},uSmile:{value:0},uGlow:{value:0},uLook:{value:new THREE.Vector2()},uViewH:{value:innerHeight*renderer.getPixelRatio()},uSize:{value:.034}},
+ vertexShader:`attribute vec2 aUv;attribute float aDepth;attribute vec3 aStart;attribute vec3 aColor;attribute vec3 aStageCol;attribute float aRand;
+ uniform float uTime,uAssemble,uBlink,uOpen,uSmile,uViewH,uSize;uniform vec2 uLook;varying vec3 vC;varying float vA;varying float vEdge;
+ void main(){vec2 uv=aUv;
+  // blink: pull eye points onto the lid line
+  for(int i=0;i<2;i++){vec2 e=i==0?vec2(.4343,.321):vec2(.5678,.321);vec2 d=(uv-e)/vec2(.042,.024);float w=1.-smoothstep(.55,1.15,length(d));uv.y=mix(uv.y,e.y-.004,w*uBlink);}
+  // mouth: open jaw and smile corners
+  vec2 m=vec2(.502,.452);float dx=(uv.x-m.x)/.058,dy=uv.y-m.y;float wx=exp(-dx*dx*.9);
+  if(dy>0.){uv.y+=uOpen*.03*wx*exp(-pow(dy/.075,2.));}else{uv.y-=uOpen*.006*wx*exp(-pow(dy/.02,2.));}
+  float corner=clamp(dx*dx,0.,1.6)*exp(-dx*dx*.45)*exp(-pow(dy/.028,2.));uv.y-=uSmile*.011*corner;uv.x+=sign(dx)*uSmile*.004*corner;
+  vec3 p=vec3((uv.x-.5)*4.94,(.5-uv.y)*4.5-.6,aDepth*1.35-.55);
+  // head turns more than body
+  float hw=smoothstep(.66,.52,aUv.y);float ay=uLook.x*(.12+.38*hw),ax=-uLook.y*(.04+.18*hw);vec3 pv=vec3(0.,.3,0.);vec3 q=p-pv;
+  q=vec3(q.x*cos(ay)+q.z*sin(ay),q.y,-q.x*sin(ay)+q.z*cos(ay));q=vec3(q.x,q.y*cos(ax)-q.z*sin(ax),q.y*sin(ax)+q.z*cos(ax));p=q+pv;
+  // assembly from the pipeline stages
+  float k=clamp(uAssemble*1.75-aRand*.75,0.,1.);k=k*k*(3.-2.*k);
+  vec3 s=aStart+vec3(sin(uTime*1.3+aRand*40.)*.15,cos(uTime*1.1+aRand*30.)*.15,0.);
+  vec3 pos=mix(s,p,k);pos.y+=sin(k*3.1416)*(aRand-.5)*1.4;pos.z+=sin(k*3.1416)*1.2;
+  pos+=vec3(0.,0.,sin(uTime*2.+aUv.y*40.)*.004);
+  vec4 mv=modelViewMatrix*vec4(pos,1.);gl_Position=projectionMatrix*mv;
+  float sc=length(modelViewMatrix[0].xyz);float ps=uSize*sc*projectionMatrix[1][1]*uViewH*.5/-mv.z;gl_PointSize=max(2.,ps*(ps<4.?1.45:.92)*(1.+(1.-k)*.6));
+  vEdge=1.-aDepth;vC=mix(aStageCol,aColor,k);vA=smoothstep(1.,.84,aUv.y)*mix(.75,1.,k);}`,
+ fragmentShader:`uniform float uTime,uGlow;varying vec3 vC;varying float vA;varying float vEdge;
+ void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;
+  vec3 col=max(vC*1.12,vec3(.05,.12,.15));col+=vec3(.3,.85,.9)*(pow(vEdge,4.)*.15*step(.62,vEdge)+uGlow*.08);
+  
+  gl_FragColor=vec4(col,vA*smoothstep(.5,.4,d));}`});
+let dataReady=false;
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+Promise.all([loadImg('twin.png'),loadImg('depth.png')]).then(([ci,di])=>{
+ const W=ci.width,H=ci.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});
+ cx.drawImage(ci,0,0);const col=cx.getImageData(0,0,W,H).data;cx.clearRect(0,0,W,H);cx.drawImage(di,0,0,W,H);const dep=cx.getImageData(0,0,W,H).data;
+ const uv=[],dz=[],st=[],cl=[],sc=[],rn=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(col[i+3]<120)continue;
+  const si=Math.floor(Math.random()*STAGE_POS.length),S=STAGE_POS[si],g=()=>(Math.random()+Math.random()+Math.random()-1.5)*.55;
+  uv.push((x+.5)/W,(y+.5)/H);dz.push(dep[i]/255);st.push(S.x+g(),S.y+g(),S.z+g());cl.push(col[i]/255,col[i+1]/255,col[i+2]/255);const c=stageCol[si];sc.push(c.r,c.g,c.b);rn.push(Math.random())}
+ const g=new THREE.BufferGeometry();const n=rn.length;
+ g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(n*3),3));
+ g.setAttribute('aUv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aDepth',new THREE.Float32BufferAttribute(dz,1));g.setAttribute('aStart',new THREE.Float32BufferAttribute(st,3));
+ g.setAttribute('aColor',new THREE.Float32BufferAttribute(cl,3));g.setAttribute('aStageCol',new THREE.Float32BufferAttribute(sc,3));g.setAttribute('aRand',new THREE.Float32BufferAttribute(rn,1));
+ const pts=new THREE.Points(g,dtMat);pts.frustumCulled=false;dataTwin.add(pts);dataReady=true;window.twinPointCount=n;
+ const pc=document.getElementById('pointCount');if(pc)pc.textContent=n.toLocaleString('en');
+}).catch(()=>{setMode('anime')});
+const animeParts=twin.children.filter(c=>c!==ring&&c!==dataTwin);
+let mode='photo';
+function setMode(m){mode=m;dataTwin.visible=m==='photo';animeParts.forEach(c=>c.visible=m==='anime');
+ const b=document.getElementById('modeBtn');if(b)b.textContent=m==='photo'?'🎭 Anime me':'📷 Real me'}
+window.setTwinMode=setMode;setMode('photo');
+
+// ---------- optional real avatar (drop avatar.glb with ARKit blendshapes next to this file) ----------
+let glb=null;
+new GLTFLoader().load('avatar.glb',g=>{glb={root:g.scene,meshes:[]};g.scene.traverse(o=>{if(o.morphTargetDictionary)glb.meshes.push(o)});
+ const box=new THREE.Box3().setFromObject(g.scene),size=box.getSize(new THREE.Vector3());const s=3.2/size.y;g.scene.scale.setScalar(s);
+ g.scene.position.y=-box.min.y*s-2.6;headPivot.visible=false;twin.children.forEach(c=>{if(c!==ring)c.visible=false});mode='glb';
+ twin.add(new THREE.HemisphereLight(0xbff,0x113,1.2));const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(2,3,4);twin.add(dl);twin.add(g.scene)},undefined,()=>{});
+function setMorph(name,v){if(!glb)return;for(const m of glb.meshes){const i=m.morphTargetDictionary[name];if(i!==undefined)m.morphTargetInfluences[i]=v}}
+
+// ---------- expressions ----------
+const MOODS={
+ neutral:{brow:0,tilt:0,eye:1,curve:.25,w:.5,open:0,head:0,look:0},
+ happy:{brow:.04,tilt:.05,eye:.55,curve:1.1,w:.6,open:.25,head:.08,look:0},
+ excited:{brow:.08,tilt:0,eye:1.15,curve:1.3,w:.62,open:.55,head:-.05,look:.05},
+ confident:{brow:-.02,tilt:-.08,eye:.8,curve:.7,w:.55,open:0,head:-.06,look:0},
+ thinking:{brow:.06,tilt:.22,eye:.85,curve:-.1,w:.38,open:0,head:.14,look:.18},
+ concern:{brow:.03,tilt:.3,eye:.95,curve:-.6,w:.44,open:.05,head:-.1,look:-.05}
+};
+const cur={...MOODS.neutral};let target=MOODS.neutral,talking=0,blink=0,nextBlink=2,moodUntil=0,baseMood='neutral';
+function setMood(m,ms){target=MOODS[m]||MOODS.neutral;if(ms)moodUntil=performance.now()+ms}
+window.twinMood=setMood;window.twinTalk=s=>{talking=s};
+
+// ---------- pointer / scroll ----------
+const ptr={x:0,y:0},look={x:0,y:0};
+addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight*2-1)},{passive:true});
+let scrollP=0;addEventListener('scroll',()=>{scrollP=Math.min(scrollY/innerHeight,1)},{passive:true});
+const headScreen=()=>{const v=new THREE.Vector3();if(mode==='photo'){v.set(0,.35,.5);dataTwin.localToWorld(v)}else headPivot.getWorldPosition(v);v.project(camera);return{x:(v.x*.5+.5)*innerWidth,y:(-v.y*.5+.5)*innerHeight}};
+const lines=["Hey, that tickles!","Yes, I'm about 16,000 pixels of the real Darpen.","Fun fact: I never miss a dbt test.","SELECT * FROM compliments; ... thanks!","Ask me anything about Darpen's work!"];let li=0;
+addEventListener('click',e=>{if(introOn||e.target.closest('a,button,input,.chat,.card,.glass'))return;const h=headScreen(),r=150*twin.scale.x*(mobile?.7:1);
+ if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<r){setMood('excited',1800);say(lines[li++%lines.length],2600);spin=1}});
+let spin=0;
+
+// speech bubble
+const bubble=document.getElementById('bubble');let bubbleUntil=0;
+function say(t,ms=3200){bubble.textContent=t;bubble.classList.add('show');bubbleUntil=performance.now()+ms;talking=Math.min(ms,2400)}
+window.twinSay=say;
+
+// section moods
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){baseMood=e.target.dataset.mood||'neutral';setMood(baseMood);if(e.target.dataset.say&&!chatOpen())say(e.target.dataset.say,3600)}}),{threshold:.45});
+document.querySelectorAll('section[data-mood]').forEach(s=>secIO.observe(s));
+const heroIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&scrollY<innerHeight*.4){baseMood='neutral';setMood('happy',1500)}}),{threshold:.6});heroIO.observe(document.getElementById('top'));
+const chatOpen=()=>document.getElementById('chat').classList.contains('open');
+
+// layout
+const frust=()=>{const h=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z;return{h,w:h*camera.aspect}};
+function heroPose(){const f=frust();return mobile?{x:0,y:f.h*.38,s:.62}:{x:Math.min(f.w*.42,3.4),y:.1,s:1}}
+function compPose(){const f=frust();const s=mobile?.24:.3;const shift=(!mobile&&chatOpen())?(400/innerWidth)*2*f.w:0;return{x:f.w-(mobile?.6:1.15)-shift,y:-f.h+(mobile?1.5:1.3),s}}
+function introPose(){const f=frust();return mobile?{x:0,y:.45,s:.72}:{x:0,y:.35,s:1.05}}
+function resize(){dtMat.uniforms.uViewH.value=innerHeight*renderer.getPixelRatio();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)}
+addEventListener('resize',resize);resize();
+
+// ---------- loop ----------
+let introOn=false,introK=0,introStart=0;
+const clock=new THREE.Clock();const tmp=new THREE.Vector3();let sp=0;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now=performance.now();const speed=reduce?.3:1;
+ pMat.uniforms.uTime.value=t;mats.forEach(m=>m.uniforms.uTime.value=t*speed);
+ if(moodUntil&&now>moodUntil){moodUntil=0;setMood(baseMood)}
+ if(bubbleUntil&&now>bubbleUntil){bubble.classList.remove('show');bubbleUntil=0}
+ // pose from scroll
+ sp=lerp(sp,scrollP,.08);const a=heroPose(),b=compPose();const e=sp*sp*(3-2*sp);
+ twin.position.set(lerp(a.x,b.x,e),lerp(a.y,b.y,e),0);twin.scale.setScalar(lerp(a.s,b.s,e));
+ introK=lerp(introK,introOn?1:0,.045);if(introK>.002){const c=introPose();twin.position.x=lerp(twin.position.x,c.x,introK);twin.position.y=lerp(twin.position.y,c.y,introK);twin.scale.setScalar(lerp(twin.scale.x,c.s,introK))}
+ ring.visible=e<.97;ringLine.material.opacity=.35*(1-e);const comp=e>.6;stars.visible=grid.visible=!comp;canvas.style.zIndex=comp?7:0;
+ // look at pointer
+ look.x=lerp(look.x,ptr.x,.06);look.y=lerp(look.y,ptr.y,.06);
+ const k=1-.4*e;spin=Math.max(0,spin-dt*1.4);
+ headPivot.rotation.y=look.x*.55*k+Math.sin(t*.4)*.05+spin*Math.PI*2*(1-spin);
+ headPivot.rotation.x=-look.y*.3*k+(cur.look*-1)+Math.sin(t*.7)*.02;
+ headPivot.rotation.z=lerp(headPivot.rotation.z,cur.head,.08);
+ headPivot.position.y=Math.sin(t*1.3*speed)*.04;twin.rotation.y=look.x*.12;
+ // expression blend
+ for(const key in cur)cur[key]=lerp(cur[key],target[key],.09);
+ // blink
+ nextBlink-=dt;if(nextBlink<=0){blink=1;nextBlink=2+Math.random()*3.5}blink=Math.max(0,blink-dt*7);
+ const bl=blink>0?Math.sin(blink*Math.PI):0;
+ let open=cur.open;if(talking>0){talking-=dt*1000;open=Math.max(open,.25+.45*Math.abs(Math.sin(t*14))*Math.abs(Math.sin(t*5.3)))}
+ for(const ey of eyes){const o=Math.max(.06,cur.eye*(1-bl));ey.inner.scale.y=Math.min(o,1.15);ey.lash.scale.set(1,Math.min(o,1.1),1);ey.lash.position.y=0;
+  ey.iris.position.x=look.x*.04;ey.iris.position.y=look.y*.03+cur.look*.12}
+ for(const br of brows){br.b.position.y=.33+cur.brow+(cur.look>.1?.03:0);br.b.rotation.z=-br.s*cur.tilt*(br.s>0?1:.4)}
+ const bOp=Math.max(0,cur.curve-.6)*.5;blush.forEach(m=>m.material.opacity=bOp);
+ updateMouth(cur.w,cur.curve,open);
+ headMat.uniforms.uGlow.value=talking>0?.6+.4*Math.sin(t*10):0;
+ // morphs for optional GLB
+ if(glb){setMorph('mouthSmileLeft',Math.max(0,cur.curve)*.6);setMorph('mouthSmileRight',Math.max(0,cur.curve)*.6);setMorph('jawOpen',open*.5);
+  setMorph('eyeBlinkLeft',bl);setMorph('eyeBlinkRight',bl);setMorph('browInnerUp',cur.tilt*2);setMorph('mouthFrownLeft',Math.max(0,-cur.curve)*.5);setMorph('mouthFrownRight',Math.max(0,-cur.curve)*.5);
+  glb.root.rotation.y=look.x*.5;}
+ halo.rotation.z=t*.5*speed;
+ // ring
+ ring.rotation.z=-.18+t*.08*speed;
+ nodes.forEach((n,i)=>{n.m.rotation.y=t*1.5;n.m.scale.setScalar(1+.15*Math.sin(t*2+i));n.m.getWorldPosition(tmp);tmp.project(camera);
+  const vis=ring.visible&&tmp.z<1&&!mobile;n.el.style.opacity=vis?(1-e)*.95:0;n.el.style.left=(tmp.x*.5+.5)*innerWidth+'px';n.el.style.top=(-tmp.y*.5+.5)*innerHeight+'px'});
+ packets.forEach(p=>{const u=(p.o+t*p.sp*speed)%1,q=curve.getPoint(u);p.m.position.set(q.x,q.y,0)});
+ // bubble position
+ if(bubble.classList.contains('show')){headPivot.getWorldPosition(tmp);tmp.y+=1.25*twin.scale.x;tmp.project(camera);
+  let x=(tmp.x*.5+.5)*innerWidth,y=(-tmp.y*.5+.5)*innerHeight;x=Math.min(Math.max(x-30,12),innerWidth-262);bubble.style.left=x+'px';bubble.style.top=Math.max(76,y-bubble.offsetHeight)+'px'}
+ if(dataReady){const U=dtMat.uniforms;U.uTime.value=t;U.uLook.value.set(look.x*k+Math.sin(t*.4)*.05+spin*Math.sin(spin*Math.PI)*1.2,look.y*k+cur.look*.6);
+  U.uBlink.value=bl;U.uOpen.value=0;U.uSmile.value=0;U.uGlow.value=talking>0?.25+.15*Math.sin(t*6):0;
+  dataTwin.rotation.z=lerp(dataTwin.rotation.z,cur.head*.5,.08);dataTwin.position.y=-.12+Math.sin(t*1.3*speed)*.03;
+  if(introOn){U.uAssemble.value=Math.min(1,Math.max(0,(now-introStart-700)/3600))}}
+ renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(()=>{if(!document.hidden)frame()});
+function greet(){setMood('happy',2000);say(mobile?"Hi! I'm Darpen's data twin, built from his photo. Tap my face!":"Hi! I'm Darpen's data twin, built from his real photo. Move your mouse, I'll follow you.",4600)}
+// ---------- opening sequence ----------
+const intro=document.getElementById('intro');
+function endIntro(){if(!introOn&&!document.body.classList.contains('intro'))return;introOn=false;dtMat.uniforms.uAssemble.value=1;intro.classList.add('done');document.body.classList.remove('intro');
+ try{sessionStorage.setItem('introSeen','1')}catch{};setTimeout(()=>{intro.hidden=true},900);setTimeout(greet,700)}
+let seen=false;try{seen=sessionStorage.getItem('introSeen')==='1'}catch{}
+if(reduce||seen||new URLSearchParams(location.search).has('nointro')){intro.hidden=true;document.body.classList.remove('intro');dtMat.uniforms.uAssemble.value=1;setTimeout(greet,900)}
+else{introOn=true;introK=1;introStart=performance.now();scrollTo(0,0);
+ const steps=[...intro.querySelectorAll('[data-at]')];steps.forEach(el=>setTimeout(()=>el.classList.add('on'),+el.dataset.at));
+ setTimeout(endIntro,6400);document.getElementById('skipIntro').onclick=endIntro;addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' ')endIntro()},{once:true})}
+document.getElementById('modeBtn').onclick=()=>{setMode(mode==='photo'?'anime':'photo');setMood('excited',1500);say(mode==='photo'?"Back to the real me.":"Anime mode on!",2000)};
+</script>
+
+<script>
+// ---------- chat wiring ----------
+(()=>{
+const chat=document.getElementById('chat'),msgs=document.getElementById('msgs'),quick=document.getElementById('quick'),fab=document.getElementById('fab'),form=document.getElementById('chatForm'),input=document.getElementById('chatInput');
+const B=window.TwinBrain;let greeted=false;
+const add=(t,who)=>{const d=document.createElement('div');d.className='msg '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d};
+function open(){chat.classList.add('open');fab.classList.remove('show');if(!greeted){greeted=true;add("Hi! I'm Darpen's AI twin. Pick a question or type your own.",'bot')}setTimeout(()=>input.focus({preventScroll:true}),250)}
+function close(){chat.classList.remove('open');updateFab()}
+function updateFab(){fab.classList.toggle('show',scrollY>innerHeight*.6&&!chat.classList.contains('open'))}
+addEventListener('scroll',updateFab,{passive:true});
+document.getElementById('openChat').onclick=open;fab.onclick=open;document.getElementById('closeChat').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+B.quick.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);quick.appendChild(b)});
+function ask(q){if(!q.trim())return;add(q,'me');input.value='';window.twinMood?.('thinking');
+ const dots=add('…','bot');const r=B.reply(q);
+ setTimeout(()=>{dots.textContent='';window.twinMood?.(r.mood,5000);window.twinTalk?.(Math.min(r.a.length*28,4500));let i=0;
+  const iv=setInterval(()=>{dots.textContent=r.a.slice(0,i+=2);msgs.scrollTop=msgs.scrollHeight;if(i>=r.a.length){clearInterval(iv);dots.textContent=r.a}},18)},700)}
+form.addEventListener('submit',e=>{e.preventDefault();ask(input.value)});
+})();
+</script>
+</body>
+</html>

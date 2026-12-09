@@ -79,3 +79,14 @@ Verified both pages in a browser, project filters, English/German switching, loa
 ## Lake MRV project
 
 Lake MRV is featured on the homepage and full project index with English/German descriptions, prototype scope and a private-source label. The source repository remains private. Skills now include ridge regression and bootstrap intervals.
+
+## 3D AI twin page (December 2026)
+
+`ai/` is a standalone 3D page at [darpenbhandari.com/ai/](https://darpenbhandari.com/ai/), linked from the homepage hero button (it replaces the old "Explore 3D world" link; `experience/` stays in the repo).
+
+- Opening animation: about 16,600 points stream out of six pipeline stages (Source, Ingest, Transform, Model, Serve, AI) and form a point-cloud portrait built from the profile photo. It plays once per browser session, can be skipped and is left out under reduced motion or with `?nointro`.
+- `twin.png` is the background-removed portrait and `depth.png` a hand-built depth map. Together they give the point cloud its 3D shape. The twin follows the cursor, blinks and floats; the photo's own smile is kept, with no mouth warping.
+- An "Anime me" button switches to a stylised toon-shaded 3D character.
+- A rule-based chat answers from the page content only. No API keys and no backend.
+- Three.js 0.160 loads from cdn.jsdelivr.net; there is no build step.
+- Optional: an `ai/avatar.glb` with ARKit blendshapes replaces both twins and is driven by the same moods.
