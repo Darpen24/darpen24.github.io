@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Darpen Bhandari | My journey in data</title>
-<meta name="claude:search" content="An interactive 3D story of a data engineer's career. A short opening turns a single data point into a portrait, then scrolling flies the camera along a glowing pipeline through chapters: Mumbai, first data jobs, leading a team, moving to Germany, a master's degree, a hospital data role, projects and what comes next. The sky colour changes per chapter like a day passing, and a living-photo version of the person narrates in speech bubbles. Feels like a scroll-driven travel journal or interactive résumé.">
+<meta name="claude:search" content="An interactive 3D story of a data engineer's career. A short opening turns a single data point into a portrait, then scrolling flies the camera along a glowing pipeline through chapters: Mumbai, first data jobs, leading a team, moving to Germany, a master's degree, a hospital data role, projects and what comes next. The sky colour changes per chapter like a day passing, some chapters show real photos of the places, and a still living-photo version of the person narrates in speech bubbles. Feels like a scroll-driven travel journal or interactive résumé.">
 <meta name="description" content="How Darpen Bhandari went from Mumbai to building data pipelines in Germany. An interactive 3D story.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,11 +22,23 @@ h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-
 <body class="intro">
 
 <style>
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
-.grain{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0) 30%,rgba(5,6,20,.55) 100%)}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0) 30%,rgba(5,6,20,.55) 100%)}
 .bubble{position:fixed;z-index:6;max-width:240px;padding:.65rem .85rem;border-radius:18px 18px 18px 6px;background:rgba(14,18,48,.9);border:1px solid rgba(233,236,247,.18);font-size:.88rem;line-height:1.45;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;pointer-events:none}
 .bubble.show{opacity:1;transform:none}
 </style>
+
+<style>
+.photos{position:fixed;inset:0;z-index:0;pointer-events:none}
+.photos figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.2s}
+.photos figure.on{opacity:1}
+.photos img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s linear}
+.photos figure.on img{transform:scale(1)}
+.photos figcaption{position:absolute;left:clamp(16px,7vw,96px);bottom:10px;font-size:.7rem;color:rgba(233,236,247,.7);pointer-events:auto;text-shadow:0 1px 6px #000}
+.photos figcaption a{color:inherit}
+@media(max-width:820px){.photos figcaption{left:auto;right:12px;bottom:auto;top:58px;max-width:60%;text-align:right}}
+</style>
+<div class="photos" id="photos"><figure data-ch="1"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mumbai_Skyline_at_Night.jpg?width=1600" alt="Mumbai skyline at night" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>Mumbai skyline at night. Photo: <a href="https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_at_Night.jpg">Cididity Hat</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</figcaption></figure><figure data-ch="4"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mannheim_Wasserturm.jpg?width=1600" alt="Wasserturm, Mannheim" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>Wasserturm, Mannheim. Photo: <a href="https://commons.wikimedia.org/wiki/File:Mannheim_Wasserturm.jpg">Dominik (de.wikipedia)</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</figcaption></figure><figure data-ch="5"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Schloss_Heidelberg_-_Bibliotheksbau_Grabenseite_(7568738892).jpg?width=1600" alt="Heidelberg Castle" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>Heidelberg Castle. Photo: <a href="https://commons.wikimedia.org/wiki/File:Schloss_Heidelberg_-_Bibliotheksbau_Grabenseite_(7568738892).jpg">Polybert49</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via Wikimedia Commons</figcaption></figure><figure data-ch="6"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/HeidelbergUniCampusNeuenheimerFeld2020-07-22-13-08-03.jpg?width=1600" alt="Neuenheimer Feld campus, Heidelberg" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>Neuenheimer Feld campus, Heidelberg. Photo: <a href="https://commons.wikimedia.org/wiki/File:HeidelbergUniCampusNeuenheimerFeld2020-07-22-13-08-03.jpg">Rolf Kickuth</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons</figcaption></figure></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="grain"></div>
 <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
@@ -211,7 +223,7 @@ import * as THREE from 'three';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=matchMedia('(max-width:820px)').matches;
 const canvas=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:1.75));renderer.autoClear=false;
 const C=h=>new THREE.Color(h);
 const SAFF=C(0xf4a63a),TEAL=C(0x3fc1b0),RHINE=C(0x6e9bff),MIST=C(0xe9ecf7);
@@ -377,7 +389,7 @@ window.twinSay=say;
 let active=-1;
 function setActive(i){if(i===active)return;active=i;sections.forEach((s,j)=>s.classList.toggle('active',j===i));
  railLinks.forEach((a,j)=>{if(!a)return;a.classList.toggle('on',j===i);a.classList.toggle('done',j<i)});
- document.documentElement.style.setProperty('--accent',ACC[i]);if(!introOn&&sections[i].dataset.say)say(sections[i].dataset.say)}
+ document.documentElement.style.setProperty('--accent',ACC[i]);document.querySelectorAll('#photos figure').forEach(fg=>fg.classList.toggle('on',+fg.dataset.ch===i));if(!introOn&&sections[i].dataset.say)say(sections[i].dataset.say)}
 
 // ---------- layout of the twin ----------
 const frust=()=>{const h=Math.tan(THREE.MathUtils.degToRad(tCam.fov/2))*tCam.position.z;return{h,w:h*tCam.aspect}};
@@ -401,17 +413,18 @@ if(!introOn){introEl.hidden=true;document.body.classList.remove('intro')}else{sc
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // ---------- click on twin ----------
-const lines=["Yes, this is really my face. Just with more pixels.","Fun fact: I never skip a dbt test.","Keep scrolling, the plane is coming!","Ask me anything, I'm the chatty one."];let li=0;
+const lines=["Yes, this is really my face.","Fun fact: I never skip a dbt test.","Keep scrolling, the plane is coming!","Ask me anything, I'm the chatty one."];let li=0;
 addEventListener('click',e=>{if(introOn||e.target.closest('a,button,input,.chat,.card'))return;const v=new THREE.Vector3(0,.6,0);twin.localToWorld(v);v.project(tCam);
- const x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(Math.hypot(e.clientX-x,e.clientY-y)<200*twin.scale.x){say(lines[li++%lines.length],2600);nod=1}});
+ const x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(Math.hypot(e.clientX-x,e.clientY-y)<200*twin.scale.x){say(lines[li++%lines.length],2600)}});
 let nod=0;
 
 // ---------- loop ----------
+const HAS_PHOTO={};const photoOk={};let skyA=1;document.querySelectorAll('#photos figure').forEach(fg=>{const i=+fg.dataset.ch;HAS_PHOTO[i]=true;const im=fg.querySelector('img');const ok=()=>{photoOk[i]=true};if(im.complete&&im.naturalWidth)ok();else im.addEventListener('load',ok)});
 const clock=new THREE.Clock();const sky=new THREE.Color(),tmp=new THREE.Vector3(),tmp2=new THREE.Vector3();
 function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now=performance.now();const sp=reduce?.25:1;
  p+=(pTarget-p)*(reduce?.2:.06);const i0=Math.floor(p),i1=Math.min(i0+1,N-1),f=p-i0;
  if(!introOn)setActive(Math.round(pTarget));
- sky.copy(SKY[i0]).lerp(SKY[i1],ease(f));renderer.setClearColor(sky,1);scene.fog.color.copy(sky);pipeMat.color.set(ACC[Math.round(p)]);
+ sky.copy(SKY[i0]).lerp(SKY[i1],ease(f));skyA+=((HAS_PHOTO[Math.round(p)]&&photoOk[Math.round(p)]?.5:1)-skyA)*.05;renderer.setClearColor(sky,skyA);scene.fog.color.copy(sky);pipeMat.color.set(ACC[Math.round(p)]);
  const u=p/(N-1);camCurve.getPoint(u,tmp);lookCurve.getPoint(u,tmp2);camera.position.copy(tmp);camera.position.x+=Math.sin(t*.3)*.15;camera.position.y+=Math.sin(t*.4)*.08;camera.lookAt(tmp2);
  packets.forEach(o=>{const v=(o.o+t*.015*sp)%1;pathCurve.getPoint(v,o.m.position)});
  for(let i=1;i<N;i++){const d=i-p,show=d>-.55&&d<1.8;if(groups[i])groups[i].visible=show;if(show&&local[i])local[i](t*sp,p-i)}
@@ -420,8 +433,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now
  const k=introOn?1:.07;pose.x+=(target.x-pose.x)*k;pose.y+=(target.y-pose.y)*k;pose.s+=(target.s-pose.s)*k;
  twin.position.set(pose.x,pose.y,0);twin.scale.setScalar(pose.s);
  look.x+=(ptr.x-look.x)*.05;look.y+=(ptr.y-look.y)*.05;nod=Math.max(0,nod-dt*1.5);
- twin.rotation.y=THREE.MathUtils.clamp(look.x,-1,1)*.16+Math.sin(t*.35)*.03;twin.rotation.x=-THREE.MathUtils.clamp(look.y,-1,1)*.06+Math.sin(nod*Math.PI*2)*.08;
- photo.scale.y=1+Math.sin(t*1.4*sp)*.004;twin.position.y+=Math.sin(t*1.1*sp)*.03;
+ twin.rotation.set(0,0,0);
  if(talk>0)talk-=dt*1000;photoMat.uniforms.uGlow.value=talk>0?1:0;photoMat.uniforms.uTime.value=t;
  // opening
  if(introOn){const e=now-introStart;
