@@ -415,8 +415,7 @@ const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // ---------- click on twin ----------
 const lines=["Yes, this is really my face.","Fun fact: I never skip a dbt test.","Keep scrolling, the plane is coming!","Ask me anything, I'm the chatty one."];let li=0;
-addEventListener('click',e=>{if(introOn||e.target.closest('a,button,input,.chat,.card'))return;const v=new THREE.Vector3(0,.6,0);twin.localToWorld(v);v.project(tCam);
- const x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(Math.hypot(e.clientX-x,e.clientY-y)<200*twin.scale.x){say(lines[li++%lines.length],2600)}});
+
 let nod=0;
 
 // ---------- loop ----------
