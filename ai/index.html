@@ -12,7 +12,8 @@
 /* Plan: one camera flight along a glowing pipeline; the sky shifts per chapter like a day passing. Quiet type, one bold element (the flight). */
 :root{--ink:#0e1230;--dusk:#232a5c;--saffron:#f4a63a;--teal:#3fc1b0;--rhine:#6e9bff;--mist:#e9ecf7;--soft:#aab2d0;--accent:var(--saffron);--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--mist);font:400 1.02rem/1.65 var(--body);overflow-x:hidden}
-a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--saffron);outline-offset:3px;border-radius:6px}
+a{color:inherit}button{font:inherit;cursor:pointer}html,body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}body{-webkit-user-select:none;user-select:none}.chat,.chat *{-webkit-user-select:text;user-select:text}#scene,.photos,.photos img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+:focus-visible{outline:2px solid var(--saffron);outline-offset:3px;border-radius:6px}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:1.02;margin:0}
 .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.1rem;border-radius:999px;border:1px solid rgba(233,236,247,.22);background:rgba(14,18,48,.55);color:var(--mist);text-decoration:none;font-weight:600;font-size:.95rem;transition:background .2s,border-color .2s}
 .btn:hover{border-color:var(--accent);background:rgba(14,18,48,.8)}.btn.main{background:var(--accent);border-color:transparent;color:#1a1208}
@@ -434,7 +435,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now
  twin.position.set(pose.x,pose.y,0);twin.scale.setScalar(pose.s);
  look.x+=(ptr.x-look.x)*.05;look.y+=(ptr.y-look.y)*.05;nod=Math.max(0,nod-dt*1.5);
  twin.rotation.set(0,0,0);
- if(talk>0)talk-=dt*1000;photoMat.uniforms.uGlow.value=talk>0?1:0;photoMat.uniforms.uTime.value=t;
+ if(talk>0)talk-=dt*1000;photoMat.uniforms.uGlow.value=0;photoMat.uniforms.uTime.value=t;
  // opening
  if(introOn){const e=now-introStart;
   ptsMat.uniforms.uSpread.value=ease((e-1300)/1300);ptsMat.uniforms.uA.value=ease((e-2600)/2600);ptsMat.uniforms.uTime.value=t;
