@@ -16,8 +16,8 @@ const assert = require('assert/strict');
   assert.equal(await page.locator('#projects .project-card').count(),8);
   assert.equal(await page.locator('.skill-card').count(),6);
   assert.equal(await page.locator('#skills details').count(),6);
-  assert.equal(await page.locator('.hero-title').innerText(),'Data Engineer | Analytics & Applied AI');
-  assert.equal(await page.locator('#experience').getByText('Software Engineer',{exact:true}).count(),1);
+  assert.equal(await page.locator('.hero-title').innerText(),'AI & Data Engineer');
+  assert.deepEqual(await page.locator('#experience article[id] h3').allTextContents(),['Junior Data Engineer','Data Engineer','Student Assistant – AI Engineer','AI & Data Engineer']);
   await page.screenshot({path:path.join(out,'portfolio-desktop.png')});
   for (const details of await page.locator('#skills details').all()) {
     const summary=details.locator('summary'); await summary.focus(); await page.keyboard.press('Enter');
