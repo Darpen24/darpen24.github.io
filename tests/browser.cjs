@@ -107,6 +107,9 @@ const assert = require('assert/strict');
   assert.equal(await bp.locator('html').getAttribute('lang'),'de');
   const introContext=await browser.newContext();
   const ip=await introContext.newPage();
+  // Keep the 850 ms skip window open while Chromium checks button stability.
+  await ip.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+  await ip.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
   await ip.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded'});
   assert.equal(await ip.locator('[data-opening]').isVisible(),true);
   await ip.locator('[data-skip-opening]').click();
