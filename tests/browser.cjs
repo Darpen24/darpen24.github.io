@@ -4,7 +4,7 @@ const path = require('path');
 const assert = require('assert/strict');
 (async () => {
   const out = path.resolve(process.env.PORTFOLIO_TEST_OUTPUT || 'test-results'); fs.mkdirSync(out, {recursive:true});
-  const browser = await chromium.launch({headless:true});
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH});
   const context = await browser.newContext({viewport:{width:1440,height:1000}});
   const page = await context.newPage();
   const errors=[], failures=[];
@@ -13,10 +13,11 @@ const assert = require('assert/strict');
   await page.goto('http://127.0.0.1:8080');
   await page.waitForTimeout(1000);
   assert.equal(await page.locator('[data-opening]').isVisible(),false);
-  assert.equal(await page.locator('#projects .project-card').count(),6);
+  assert.equal(await page.locator('#projects .project-card').count(),8);
   assert.equal(await page.locator('.skill-card').count(),6);
   assert.equal(await page.locator('#skills details').count(),6);
   assert.equal(await page.locator('.hero-title').innerText(),'Data Engineer | Analytics & Applied AI');
+  assert.equal(await page.locator('#experience').getByText('Software Engineer',{exact:true}).count(),1);
   await page.screenshot({path:path.join(out,'portfolio-desktop.png')});
   for (const details of await page.locator('#skills details').all()) {
     const summary=details.locator('summary'); await summary.focus(); await page.keyboard.press('Enter');
@@ -41,11 +42,14 @@ const assert = require('assert/strict');
   await page.reload(); assert.equal(await page.locator('html').getAttribute('lang'),'de');
   assert.equal(await page.locator('[data-opening]').isVisible(),false);
   await page.locator('[data-language="en"]').click();
-  for (const [category,count] of [['data',2],['analytics',5],['ai',2],['science',2],['all',6]]) {
+  for (const [category,count] of [['data',2],['analytics',6],['ai',3],['science',2],['all',8]]) {
     await page.locator(`[data-project-filter="${category}"]`).click();
     assert.equal(await page.locator('.project-card:visible').count(),count);
     assert.equal(await page.locator(`[data-project-filter="${category}"]`).getAttribute('aria-pressed'),'true');
   }
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.locator('[data-copy-email]').click();
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'darpen.bhandari@gmail.com');
   // Observe the actual form navigation in headless Chromium; no OS mail app launches.
   const cdp=await context.newCDPSession(page); await cdp.send('Page.enable');
   const draftNavigation=new Promise(resolve=>cdp.on('Page.frameRequestedNavigation',event=>{if(event.url.startsWith('mailto:')) resolve(event.url)}));
@@ -57,12 +61,9 @@ const assert = require('assert/strict');
   const draft=await draftNavigation;
   assert.match(draft,/subject=Data%20%26%20AI%20opportunity/);
   assert.match(decodeURIComponent(draft),/Email: recruiter@example.com/);
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
-  await page.locator('[data-copy-email]').click();
-  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'darpen.bhandari@gmail.com');
   await page.goto('http://127.0.0.1:8080/projects.html');
-  assert.equal(await page.locator('.project-card').count(),12);
-  for (const [category,count] of [['data',4],['analytics',8],['ai',5],['science',3],['all',12]]) {
+  assert.equal(await page.locator('.project-card').count(),15);
+  for (const [category,count] of [['data',4],['analytics',10],['ai',6],['science',4],['all',15]]) {
     await page.locator(`[data-project-filter="${category}"]`).click();
     assert.equal(await page.locator('.project-card:visible').count(),count);
   }
@@ -117,7 +118,7 @@ const assert = require('assert/strict');
   await np.goto('http://127.0.0.1:8080'); assert.equal(await np.locator('.hero-copy').isVisible(),true);
   await np.locator('#skills summary').first().click();assert.equal(await np.locator('#skills details').first().getAttribute('open'),'');
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-  const result={passed:true,checks:['6 homepage / 12 index cards','6 keyboard-operable evidence disclosures','EN/DE switching and persistence','filter counts and aria-pressed on both pages','subject shortcuts and copy email','actual contact-form mailto navigation and encoded fields (headless)','320/375/768/1024/1440px layouts with no horizontal overflow','mobile menu','reduced motion including SVG','blocked storage','no-JS content and native disclosures','intro skip and once-per-session replay guard','unknown-language fallback','all EN/DE text and ARIA translation keys','no local HTTP or JS errors'],screenshots:4};
+  const result={passed:true,checks:['8 homepage / 15 index cards','6 keyboard-operable evidence disclosures','EN/DE switching and persistence','filter counts and aria-pressed on both pages','subject shortcuts and copy email','actual contact-form mailto navigation and encoded fields (headless)','320/375/768/1024/1440px layouts with no horizontal overflow','mobile menu','reduced motion including SVG','blocked storage','no-JS content and native disclosures','intro skip and once-per-session replay guard','unknown-language fallback','all EN/DE text and ARIA translation keys','no local HTTP or JS errors'],screenshots:4};
   fs.writeFileSync(path.join(out,'validation.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify(result,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
